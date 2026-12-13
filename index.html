@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConvoHub · WhatsApp &amp; Instagram messaging platform demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#A5BF13;--brand-tx:#C3DD2A;--on-brand:#161617;--teal:#62929E;--bg:#0C0C0D;--s1:#131314;--s2:#19191A;--s3:#222223;--line:#29292A;--line2:#343435;--tx:#F2F2F2;--mut:#8C8C8E;--dim:#606062;--wa:#25D366;--ig:#E1306C;--red:#F05252;--amber:#E8B931;--shadow:0 20px 50px rgba(0,0,0,.45);--glass:rgba(12,12,13,.78)}
+[data-theme=light]{--brand:#A5BF13;--brand-tx:#5C6C00;--on-brand:#161617;--teal:#3F7482;--bg:#F5F6F3;--s1:#FFFFFF;--s2:#F7F8F5;--s3:#ECEEE8;--line:#E3E5DF;--line2:#D4D7CF;--tx:#161617;--mut:#62646A;--dim:#9A9CA1;--red:#D63B3B;--amber:#B98A00;--shadow:0 20px 50px rgba(22,22,23,.12);--glass:rgba(245,246,243,.82)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:13px;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:'JetBrains Mono',monospace}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;background:var(--s1);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 6px 16px}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--teal));display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)}
+.mark svg{stroke:var(--on-brand);width:16px;height:16px}
+.logo b{font-size:16px;letter-spacing:-.3px;font-weight:800}.logo small{display:block;color:var(--mut);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.ws{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:10px;width:100%;text-align:left}
+.ws:hover{border-color:var(--line2)}
+.ava{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:11px;flex:none;color:#fff}
+.ws .n{font-weight:600;font-size:12.5px}.ws .p{color:var(--mut);font-size:10.5px}
+.navh{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;padding:12px 10px 6px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border-radius:9px;color:var(--mut);font-weight:500;font-size:12.8px;position:relative;text-align:left;transition:background .15s,color .15s}
+.nav button:hover{background:var(--s2);color:var(--tx)}
+.nav button.on{background:color-mix(in srgb,var(--brand) 13%,transparent);color:var(--tx);font-weight:600}
+.nav button.on::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+.nav button.on svg{stroke:var(--brand-tx)}
+.ct{margin-left:auto;background:var(--brand);color:var(--on-brand);font-size:10px;font-weight:700;border-radius:20px;padding:1px 7px}
+.foot{margin-top:auto;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 14%,transparent),color-mix(in srgb,var(--teal) 12%,transparent));border:1px solid var(--line);border-radius:13px;padding:13px}
+.foot .l{color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}.foot .v{font-size:20px;font-weight:700;margin:3px 0 9px}
+.bar{height:5px;background:var(--s3);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--teal));border-radius:4px}
+.foot .h{color:var(--mut);font-size:10.5px;margin-top:7px;display:flex;justify-content:space-between}
+.foot .btn{margin-top:10px;width:100%;justify-content:center}
+/* topbar */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;background:var(--glass);backdrop-filter:blur(12px)}
+.crumb{color:var(--mut);font-weight:500;white-space:nowrap}.crumb b{color:var(--tx);font-weight:600}
+.search{margin-left:12px;flex:0 1 300px;display:flex;align-items:center;gap:9px;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--dim);cursor:pointer}
+.search:hover{border-color:var(--line2)}
+.kbd{margin-left:auto;font-size:10px;border:1px solid var(--line2);border-radius:5px;padding:1px 6px;color:var(--mut);font-family:'JetBrains Mono',monospace}
+.top .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center;color:var(--mut);position:relative}
+.ib:hover{color:var(--tx);border-color:var(--line2)}
+.ib .badge-dot{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--s1)}
+.me{display:flex;align-items:center;gap:9px;padding-left:6px}
+.me .ava{border-radius:50%;background:linear-gradient(135deg,#62929E,#3a5b63)}
+.me b{font-size:12px;display:block}.me small{color:var(--mut);font-size:10.5px}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:8px 14px;font-weight:600;font-size:12.5px;border:1px solid var(--line);background:var(--s1);white-space:nowrap;transition:transform .1s,border-color .15s}
+.btn:hover{border-color:var(--line2)}.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.sm{padding:5px 10px;font-size:11.5px;border-radius:8px}
+/* content */
+.page{padding:26px 26px 40px;display:none;animation:fade .3s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
+.ph h1{font-size:23px;font-weight:700;letter-spacing:-.4px}.ph p{color:var(--mut);margin-top:4px}
+.ph .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:5px 12px;border-radius:7px;font-weight:600;font-size:11.5px;color:var(--mut)}
+.seg button.on{background:var(--s3);color:var(--tx)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:15px;padding:18px}
+.card h3{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card .sub{color:var(--mut);font-size:11.5px;margin-top:3px}
+.ch{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}.ch .r{margin-left:auto}
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.stat{position:relative;overflow:hidden}
+.stat .l{color:var(--mut);font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.stat .l .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--s3)}
+.stat .l svg{width:14px;height:14px}
+.stat .v{font-size:26px;font-weight:700;letter-spacing:-.6px;margin:12px 0 6px}
+.delta{font-size:11px;font-weight:700;border-radius:20px;padding:2px 7px;display:inline-flex;align-items:center;gap:3px}
+.up{color:#1E9E5A;background:color-mix(in srgb,#25D366 14%,transparent)}
+.down{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.stat .vs{color:var(--dim);font-size:11px;margin-left:6px}
+.stat svg.spark{position:absolute;right:14px;bottom:16px;width:96px;height:36px}
+.grid2{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+/* chart */
+.chart{position:relative;height:320px}
+.chart svg{width:100%;height:100%;overflow:visible}
+.legend{display:flex;gap:14px;color:var(--mut);font-size:11.5px;font-weight:500}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--s2);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:11.5px;box-shadow:var(--shadow);opacity:0;transition:opacity .12s;min-width:150px;z-index:5}
+.tip b{display:block;margin-bottom:5px}.tip div{display:flex;justify-content:space-between;gap:14px;color:var(--mut)}.tip div span:last-child{color:var(--tx);font-weight:600}
+/* alerts */
+.alert{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+.alert:first-of-type{border-top:0;padding-top:2px}
+.alert .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.alert .ic svg{width:15px;height:15px}
+.alert b{font-size:12.5px;font-weight:600}.alert p{color:var(--mut);font-size:11.5px;margin-top:2px;line-height:1.45}
+.alert .act{margin-top:7px;display:flex;gap:6px}
+/* channel donut + meters */
+.meter{margin:12px 0}
+.meter .t{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px}
+.meter .t span:last-child{color:var(--mut);font-weight:500}
+.meter .bar{height:7px}
+.donut{display:flex;align-items:center;gap:18px}
+.donut .lg div{display:flex;align-items:center;gap:8px;font-size:12px;margin:7px 0}
+.donut .lg i{width:9px;height:9px;border-radius:3px}
+.donut .lg b{margin-left:auto;padding-left:14px}
+/* table */
+.tbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.field{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;color:var(--dim);min-width:240px}
+.field input{background:none;border:0;outline:0;flex:1;color:var(--tx);font-size:12.5px}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:11.5px;font-weight:600;color:var(--mut);background:var(--s1)}
+.chip.on{border-color:var(--brand);color:var(--brand-tx);background:color-mix(in srgb,var(--brand) 10%,transparent)}
+table{width:100%;border-collapse:collapse}
+th{color:var(--dim);font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:var(--mut)}
+th .s{opacity:.5;margin-left:4px}
+td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+tr:hover td{background:var(--s2)}
+td.num{font-family:'JetBrains Mono',monospace;font-size:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;border-radius:20px;padding:3px 9px}
+.tag .d{width:6px;height:6px;border-radius:50%}
+.t-live{color:#1E9E5A;background:color-mix(in srgb,#25D366 12%,transparent)}.t-live .d{background:#25D366}
+.t-sched{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}.t-sched .d{background:var(--teal)}
+.t-done{color:var(--mut);background:var(--s3)}.t-done .d{background:var(--dim)}
+.t-paused{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}.t-paused .d{background:var(--amber)}
+.chn{display:inline-flex;align-items:center;gap:6px}
+.chn i{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:9px;font-style:normal;font-weight:800}
+.rate{display:flex;align-items:center;gap:8px}.rate .bar{width:70px;height:5px}
+.pager{display:flex;align-items:center;gap:6px;margin-top:12px;color:var(--mut);font-size:11.5px}
+.pager .r{margin-left:auto;display:flex;gap:6px}
+/* clients overview */
+.client{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.client:first-child{border-top:0}
+.client .n{font-weight:600}.client .m{color:var(--mut);font-size:11px}
+.client .h{margin-left:auto;text-align:right}
+.ring{width:38px;height:38px}
+/* inbox */
+.inbox{display:grid;grid-template-columns:320px 1fr 300px;height:calc(100vh - 62px - 52px);border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--s1)}
+.ilist{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ilist .hd{padding:14px;border-bottom:1px solid var(--line)}
+.ilist .tabs{display:flex;gap:4px;margin-top:10px}
+.conv{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.conv:hover{background:var(--s2)}
+.conv.on{background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.conv.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand)}
+.conv .ava{border-radius:50%;width:36px;height:36px;position:relative}
+.conv .ava em{position:absolute;right:-2px;bottom:-2px;width:15px;height:15px;border-radius:5px;border:2px solid var(--s1);display:grid;place-items:center;font-size:7px;font-style:normal;font-weight:800;color:#fff}
+.conv .b{min-width:0;flex:1}
+.conv .t{display:flex;justify-content:space-between;font-weight:600;font-size:12.5px}
+.conv .t span{color:var(--dim);font-weight:500;font-size:10.5px}
+.conv p{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.conv .un{background:var(--brand);color:var(--on-brand);font-size:9.5px;font-weight:700;border-radius:10px;padding:0 6px;margin-left:6px}
+.scroll{overflow:auto;min-height:0;flex:1}
+.thread{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.thread .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--s1)}
+.thread .hd .r{margin-left:auto;display:flex;gap:6px}
+.msgs{flex:1;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.day{align-self:center;color:var(--dim);font-size:10.5px;font-weight:600;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.bub{max-width:68%;padding:10px 13px;border-radius:14px;font-size:12.8px;line-height:1.5;position:relative;animation:fade .25s}
+.bub.in{background:var(--s1);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.bub.out{background:color-mix(in srgb,var(--brand) 20%,var(--s1));border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);border-bottom-right-radius:4px;align-self:flex-end}
+.bub.ai{border-style:dashed}
+.bub small{display:block;color:var(--dim);font-size:10px;margin-top:4px;text-align:right}
+.bub .aitag{display:flex;gap:4px;align-items:center;font-size:10px;font-weight:700;color:var(--teal);margin-bottom:4px}
+.prod{display:flex;gap:10px;align-items:center;margin-top:6px;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.prod .im{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#62929E,#A5BF13)}
+.composer{border-top:1px solid var(--line);background:var(--s1);padding:12px 14px}
+.qr{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.qr button{font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:4px 10px;color:var(--mut)}
+.qr button:hover{color:var(--tx);border-color:var(--line2)}
+.cbox{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:7px 8px 7px 12px}
+.cbox input{flex:1;background:none;border:0;outline:0;font-size:12.8px}
+.window{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:10.5px;margin-top:8px}
+.cpanel{border-left:1px solid var(--line);padding:18px;overflow:auto}
+.cpanel .big{width:58px;height:58px;border-radius:50%;font-size:18px;margin:0 auto 10px}
+.cpanel h4{text-align:center;font-size:14px}.cpanel .c{text-align:center;color:var(--mut);font-size:11.5px;margin-top:2px}
+.sec{margin-top:18px}
+.sec .lb{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:5px 0}.kv span:first-child{color:var(--mut)}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tags span{font-size:10.5px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--s3);color:var(--mut)}
+.note{background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 25%,transparent);border-radius:10px;padding:9px 10px;font-size:11.5px;line-height:1.45}
+/* AI agent drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;background:var(--s1);border-left:1px solid var(--line);z-index:41;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.drawer.on{transform:none}
+.drawer .hd{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--line)}
+.drawer .hd .r{margin-left:auto}
+.agent{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.amsg{font-size:12.8px;line-height:1.55}
+.amsg.u{align-self:flex-end;background:var(--s3);border-radius:12px;padding:9px 12px;max-width:85%}
+.think{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:11.5px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.think .sp{width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--brand);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--mut)}
+.step svg{width:14px;height:14px;stroke:#25D366}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+.sugg button{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:5px 10px;color:var(--mut)}
+.sugg button:hover{color:var(--tx);border-color:var(--brand)}
+/* popovers */
+.pop{position:fixed;top:66px;right:90px;width:360px;background:var(--s1);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:30;opacity:0;transform:translateY(-6px);pointer-events:none;transition:all .16s}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop .hd{display:flex;align-items:center;padding:13px 14px;border-bottom:1px solid var(--line)}
+.pop .hd b{font-size:13px}.pop .hd button{margin-left:auto;color:var(--brand-tx);font-size:11.5px;font-weight:600}
+.nt{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.nt:last-child{border-bottom:0}
+.nt .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.nt .ic svg{width:14px;height:14px}
+.nt p{font-size:12px;line-height:1.45}.nt small{color:var(--dim);font-size:10.5px}
+.nt.unread{background:color-mix(in srgb,var(--brand) 5%,transparent)}
+.cmdk{position:fixed;inset:0;display:grid;place-items:start center;padding-top:14vh;z-index:50;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s}
+.cmdk.on{opacity:1;pointer-events:auto}
+.cmdk .box{width:560px;background:var(--s1);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.cmdk .in{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.cmdk .in input{flex:1;background:none;border:0;outline:0;font-size:14px}
+.cmdk .grp{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 16px 4px}
+.cmdk .it{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:12.8px;cursor:pointer}
+.cmdk .it.sel,.cmdk .it:hover{background:var(--s3)}
+.cmdk .it .kbd{margin-left:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--tx);color:var(--bg);font-weight:600;font-size:12.5px;border-radius:12px;padding:10px 16px;opacity:0;transition:all .2s;z-index:60;display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.watermark{color:var(--dim);font-size:10.5px;text-align:center;margin-top:22px}
+@media (max-width:1180px){.stats{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}.inbox{grid-template-columns:280px 1fr}.cpanel{display:none}}
+@media (max-width:820px){.app{grid-template-columns:1fr}.side{display:none}.search{display:none}}
+/* --- v2: all pages + channel toggle --- */
+.app{background:linear-gradient(90deg,var(--s1) 240px,transparent 240px)}
+.me b,.me small{white-space:nowrap}
+textarea{font:inherit;color:inherit}
+
+.nav{flex:1;overflow:auto;margin:0 -6px;padding:0 6px}
+.nav button{padding:7px 10px}
+.navh{padding:10px 10px 5px}
+.chseg{display:inline-flex;background:var(--s1);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.chseg button{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:8px;font-weight:600;font-size:12px;color:var(--mut);transition:all .15s}
+.chseg button i{width:16px;height:16px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:8px;font-style:normal;font-weight:800}
+.chseg button.on{background:var(--s3);color:var(--tx)}
+.chseg button[data-ch=wa].on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wa) 50%,transparent)}
+.chseg button[data-ch=ig].on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ig) 50%,transparent)}
+.ig-grad{background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)}
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:13px;padding:13px 15px;margin-bottom:14px;border:1px solid;font-size:12.3px;line-height:1.55}
+.banner svg{width:17px;height:17px;margin-top:1px}
+.banner b{font-weight:700}
+.banner.info{background:color-mix(in srgb,var(--teal) 9%,transparent);border-color:color-mix(in srgb,var(--teal) 28%,transparent)}
+.banner.info svg{stroke:var(--teal)}
+.banner.warn{background:color-mix(in srgb,var(--amber) 9%,transparent);border-color:color-mix(in srgb,var(--amber) 30%,transparent)}
+.banner.warn svg{stroke:var(--amber)}
+.banner.ig{background:color-mix(in srgb,var(--ig) 7%,transparent);border-color:color-mix(in srgb,var(--ig) 28%,transparent)}
+.banner.ig svg{stroke:var(--ig)}
+.banner ul{margin:5px 0 0 16px}
+.sw{position:relative;width:36px;height:20px;border-radius:20px;background:var(--line2);flex:none;transition:background .15s;cursor:pointer;border:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--brand)}.sw.on::after{transform:translateX(16px)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t b{font-weight:600;font-size:12.8px;display:block}.row .t span{color:var(--mut);font-size:11.5px}
+.row .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ico svg{width:16px;height:16px}
+.grid-2e{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid-main{display:grid;grid-template-columns:1fr 340px;gap:14px;margin-bottom:14px}
+.steps{display:flex;gap:8px;margin-bottom:16px}
+.stp{flex:1;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--s1);font-weight:600;font-size:12px;color:var(--mut)}
+.stp em{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;background:var(--s3)}
+.stp.on{border-color:var(--brand);color:var(--tx)}.stp.on em{background:var(--brand);color:var(--on-brand)}
+.stp.done em{background:color-mix(in srgb,var(--brand) 25%,transparent);color:var(--brand-tx)}
+.seglist{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer;background:var(--s1);text-align:left;width:100%}
+.opt:hover{border-color:var(--line2)}
+.opt.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,var(--s1))}
+.opt.dis{opacity:.5;cursor:not-allowed}
+.opt .rad{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.opt.on .rad{border:5px solid var(--brand)}
+.opt b{font-weight:600;font-size:12.5px;display:block}.opt span{color:var(--mut);font-size:11px}
+.opt .n{margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px}
+.lbl{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:16px 0 8px}
+.lbl:first-child{margin-top:0}
+.inp{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.8px;outline:0}
+.inp:focus{border-color:var(--brand)}
+textarea.inp{resize:vertical;min-height:80px;line-height:1.5}
+.phone{width:280px;margin:0 auto;border-radius:30px;border:8px solid #0a0a0a;background:#0a0a0a;box-shadow:var(--shadow);overflow:hidden}
+.phone .scr{border-radius:22px;overflow:hidden;min-height:420px;display:flex;flex-direction:column}
+.phone .ph-h{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;color:#fff;font-size:12px;font-weight:600}
+.phone .ph-h .ava{width:26px;height:26px;border-radius:50%;font-size:9px}
+.phone .ph-b{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:8px}
+.wa-scr{background:#0B141A}.wa-scr .ph-h{background:#1F2C34}
+.wa-scr .ph-b{background:#0B141A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1' fill='%23ffffff0d'/%3E%3C/svg%3E")}
+.wa-b{background:#1F2C34;color:#E9EDEF;border-radius:10px;border-top-left-radius:2px;padding:8px 9px;font-size:11.5px;line-height:1.5;max-width:92%}
+.wa-b .hdr{height:90px;border-radius:7px;margin-bottom:7px;background:linear-gradient(135deg,#62929E,#A5BF13)}
+.wa-b small{display:block;text-align:right;color:#8696A0;font-size:9px}
+.wa-btn{background:#1F2C34;color:#53BDEB;border-radius:9px;text-align:center;padding:7px;font-size:11.5px;font-weight:600;max-width:92%}
+.ig-scr{background:#000}.ig-scr .ph-h{border-bottom:1px solid #262626}
+.ig-b{background:#262626;color:#fff;border-radius:18px;padding:8px 12px;font-size:11.5px;line-height:1.5;max-width:85%}
+.ig-b.me{align-self:flex-end;background:#3797F0}
+.ig-qr{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.ig-qr span{border:1px solid #3797F0;color:#3797F0;border-radius:16px;padding:4px 10px;font-size:10.5px}
+.ig-card{background:#262626;border-radius:14px;overflow:hidden;width:190px;color:#fff;font-size:11px}
+.ig-card .im{height:100px;background:linear-gradient(135deg,#F58529,#DD2A7B)}
+.ig-card div.c{padding:8px 10px}.ig-card .bt{border-top:1px solid #363636;text-align:center;padding:7px;color:#3797F0;font-weight:600}
+.cost{display:grid;gap:7px;font-size:12.3px}
+.cost div{display:flex;justify-content:space-between}
+.cost div span:first-child{color:var(--mut)}
+.cost .tot{border-top:1px solid var(--line);padding-top:8px;font-weight:700;font-size:14px}
+.cost .tot span:first-child{color:var(--tx)}
+/* kanban */
+.kan{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:420px}
+.col .hd{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px;margin-bottom:4px}
+.col .hd i{width:8px;height:8px;border-radius:50%}
+.col .hd span{margin-left:auto;color:var(--mut);font-weight:500;font-size:11px}
+.col .sum{color:var(--mut);font-size:11px;margin-bottom:10px;font-family:'JetBrains Mono',monospace}
+.deal{background:var(--s2);border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:8px;cursor:grab;transition:transform .12s,border-color .12s}
+.deal:hover{transform:translateY(-2px);border-color:var(--line2)}
+.deal b{font-size:12.5px;font-weight:600}.deal .v{font-family:'JetBrains Mono',monospace;font-size:12px;margin:6px 0}
+.deal .m{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:10.5px}
+.deal .m .ava{width:20px;height:20px;border-radius:50%;font-size:8px;margin-left:auto}
+/* flow canvas */
+.flowwrap{display:grid;grid-template-columns:260px 1fr;gap:14px}
+.canvas{position:relative;height:560px;border-radius:15px;border:1px solid var(--line);background:var(--s1) radial-gradient(circle,var(--line2) 1px,transparent 1.2px) 0 0/22px 22px;overflow:hidden}
+.canvas svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;width:210px;background:var(--s1);border:1px solid var(--line2);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:11.5px;cursor:move;user-select:none}
+.node .nh{display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:700;font-size:11.5px}
+.node .nh i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center}
+.node .nh i svg{width:12px;height:12px}
+.node .nb{padding:9px 10px;color:var(--mut);line-height:1.45}
+.node .nb b{color:var(--tx);font-weight:600}
+.node .pill2{display:inline-block;margin:5px 4px 0 0;border:1px solid var(--line2);border-radius:20px;padding:2px 8px;font-size:10.5px;color:var(--tx)}
+.ctool{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+/* misc */
+.tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tcard{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.tcard .pv{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11.5px;line-height:1.5;color:var(--mut);flex:1}
+.tcard .ft{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut)}
+.tcard .ft .r{margin-left:auto}
+.cat{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:2px 7px}
+.c-mkt{background:color-mix(in srgb,var(--brand) 15%,transparent);color:var(--brand-tx)}
+.c-utl{background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal)}
+.c-auth{background:color-mix(in srgb,#7A5AF8 15%,transparent);color:#8F75FA}
+.c-ig{background:color-mix(in srgb,var(--ig) 13%,transparent);color:var(--ig)}
+.t-rej{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}.t-rej .d{background:var(--red)}
+.hours{display:grid;grid-template-columns:44px repeat(24,1fr);gap:2px;font-size:9.5px;color:var(--dim);align-items:center}
+.hours i{height:16px;border-radius:3px;background:var(--s3)}
+.hours i.on{background:color-mix(in srgb,var(--brand) 70%,transparent)}
+.post{width:46px;height:46px;border-radius:8px;flex:none}
+.slider{width:100%;accent-color:var(--brand)}
+.chcard{display:flex;flex-direction:column;gap:10px}
+.chcard .top2{display:flex;align-items:center;gap:12px}
+.chcard .big{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.perm{display:grid;grid-template-columns:1.6fr repeat(4,1fr);font-size:12px}
+.perm div{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+.perm div:nth-child(5n+1){text-align:left;color:var(--mut)}
+.perm .h{color:var(--dim);font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}
+.yes{color:#1E9E5A;font-weight:700}.no{color:var(--dim)}
+.topups{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.topups button{border:1px solid var(--line);border-radius:11px;padding:12px 8px;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--s1)}
+.topups button.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--s1))}
+.stabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.stabs button{padding:9px 14px;font-weight:600;font-size:12.5px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.stabs button.on{color:var(--tx);border-color:var(--brand)}
+.swatch{width:34px;height:34px;border-radius:9px;border:2px solid var(--line)}
+@media (max-width:1180px){.grid-2e,.grid-main,.flowwrap{grid-template-columns:1fr}.tpl{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.chseg button span{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+<symbol id="flow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v4a2 2 0 0 0 2 2H14"/></symbol>
+<symbol id="tpl" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="pipe" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/></symbol>
+<symbol id="plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="m21.4 11-8.8 8.8a5.5 5.5 0 0 1-7.8-7.8l8.8-8.8a3.7 3.7 0 0 1 5.2 5.2l-8.8 8.8a1.8 1.8 0 0 1-2.6-2.6l8.1-8.1"/></symbol>
+<symbol id="msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6.2A8 8 0 1 1 21 12z"/></symbol>
+<symbol id="rupee" viewBox="0 0 24 24"><path d="M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l9 7"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+</defs>
+</svg>
+
+<div class="app">
+<aside class="side">
+  <div class="logo"><div class="mark"><svg class="i" viewBox="0 0 24 24"><use href="#msg"/></svg></div><div><b>ConvoHub</b><small>by Vironex</small></div></div>
+  <button class="ws"><div class="ava" style="background:#7A5AF8">UR</div><div><div class="n">Urban Roots Café</div><div class="p">Bright Agency · Growth</div></div><svg class="i" style="margin-left:auto;color:var(--mut)"><use href="#chev"/></svg></button>
+  <nav class="nav" id="nav">
+    <div class="navh">Workspace</div>
+    <button data-p="overview" class="on"><svg class="i"><use href="#home"/></svg>Overview</button>
+    <button data-p="inbox"><svg class="i"><use href="#inbox"/></svg>Inbox<span class="ct" id="inboxCt">12</span></button>
+    <button data-p="contacts"><svg class="i"><use href="#users"/></svg>Contacts</button>
+    <button data-p="tasks"><svg class="i"><use href="#check"/></svg>Tasks<span class="ct" style="background:var(--red);color:#fff">1</span></button>
+    <button data-p="pipeline"><svg class="i"><use href="#pipe"/></svg>Pipeline</button>
+    <div class="navh">Engage</div>
+    <button data-p="broadcasts"><svg class="i"><use href="#send"/></svg><span id="navBulk">Broadcasts</span></button>
+    <button data-p="segments"><svg class="i"><use href="#tag"/></svg>Segments</button>
+    <button data-p="autoreply"><svg class="i"><use href="#zap"/></svg>Auto-replies</button>
+    <button data-p="flows"><svg class="i"><use href="#flow"/></svg>Flows</button>
+    <button data-p="templates"><svg class="i"><use href="#tpl"/></svg><span id="navTpl">Templates</span></button>
+    <button data-p="ai"><svg class="i"><use href="#spark"/></svg>AI Agent</button>
+    <div class="navh">Account</div>
+    <button data-p="channels"><svg class="i"><use href="#plug"/></svg>Channels</button>
+    <button data-p="team"><svg class="i"><use href="#users"/></svg>Team</button>
+    <button data-p="integrations"><svg class="i"><use href="#zap"/></svg>Integrations</button>
+    <button data-p="wallet"><svg class="i"><use href="#wallet"/></svg>Wallet</button>
+    <button data-p="billing"><svg class="i"><use href="#rupee"/></svg>Plan &amp; billing</button>
+    <button data-p="agency"><svg class="i"><use href="#pipe"/></svg>Agency overview</button>
+    <button data-p="settings"><svg class="i"><use href="#gear"/></svg>Settings</button>
+  </nav>
+  <div class="foot">
+    <div class="l">Wallet balance</div>
+    <div class="v mono">₹18,420.50</div>
+    <div class="bar"><i style="width:62%"></i></div>
+    <div class="h"><span>~21,340 msgs left</span><span>62%</span></div>
+    <button class="btn pri sm" onclick="toast('Top-up flow would open (Razorpay)')"><svg class="i" style="width:14px;height:14px"><use href="#plus"/></svg>Top up</button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="crumb">Urban Roots Café / <b id="crumb">Overview</b></div>
+    <div class="search" onclick="openCmd()"><svg class="i" style="width:15px;height:15px"><use href="#search"/></svg>Search contacts, chats, flows…<span class="kbd">⌘K</span></div>
+    <div class="r">
+      <div class="chseg" role="group" aria-label="Channel"><button data-ch="wa" class="on"><i style="background:var(--wa)">W</i><span>WhatsApp</span></button><button data-ch="ig"><i class="ig-grad">IG</i><span>Instagram</span></button></div>
+      <button class="btn pri" onclick="openAgent()"><svg class="i" style="width:15px;height:15px"><use href="#spark"/></svg>Ask AI</button>
+      <button class="ib" id="themeBtn" title="Toggle theme"><svg class="i"><use href="#sun"/></svg></button>
+      <button class="ib" id="bellBtn" title="Notifications"><svg class="i"><use href="#bell"/></svg><span class="badge-dot"></span></button>
+      <div class="me"><div class="ava">VK</div><div><b>Vivek K.</b><small>Owner</small></div></div>
+    </div>
+  </header>
+
+  <!-- OVERVIEW -->
+  <section class="page on" id="p-overview">
+    <div class="ph">
+      <div><h1>Good evening, Vivek</h1><p>Here's how Urban Roots Café is doing on WhatsApp and Instagram.</p></div>
+      <div class="r">
+        <div class="seg" id="range"><button>7D</button><button class="on">30D</button><button>90D</button></div>
+        <button class="btn" onclick="toast('Report exported (CSV)')">Export</button>
+        <button class="btn pri" onclick="toast('New broadcast composer would open')"><svg class="i" style="width:15px;height:15px"><use href="#plus"/></svg>New broadcast</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="ch"><div><h3>Conversations &amp; revenue</h3><div class="sub">Daily conversations by channel, with attributed revenue</div></div>
+          <div class="r legend"><span><i style="background:var(--brand)"></i>WhatsApp</span><span><i style="background:var(--ig)"></i>Instagram</span><span><i style="background:var(--teal);height:3px;border-radius:2px"></i>Revenue</span></div></div>
+        <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><h3><svg class="i" style="color:var(--amber);width:16px;height:16px"><use href="#alert"/></svg>Important alerts</h3><div class="sub">Needs action today</div></div><div class="r"><span class="tag t-paused"><span class="d"></span>3 open</span></div></div>
+        <div id="alerts"></div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <div class="ch"><div><h3>Channel mix</h3><div class="sub">Share of conversations, 30 days</div></div></div>
+        <div class="donut"><svg width="120" height="120" viewBox="0 0 42 42" id="donut"></svg><div class="lg" id="donutLg"></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><h3>Message spend by category</h3><div class="sub">Meta per-message pricing, INR</div></div></div>
+        <div id="meters"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><h3>Team response time</h3><div class="sub">Median first reply, this week</div></div><div class="r"><span class="delta up">↓ 18%</span></div></div>
+        <div id="team"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div><h3>Broadcast campaigns</h3><div class="sub">Sortable, filterable table (BoardUI data-table pattern)</div></div></div>
+      <div class="tbar">
+        <div class="field"><svg class="i" style="width:15px;height:15px"><use href="#search"/></svg><input id="q" placeholder="Search campaigns…"></div>
+        <div class="chips" id="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="Live">Live</button><button class="chip" data-f="Scheduled">Scheduled</button><button class="chip" data-f="Completed">Completed</button><button class="chip" data-f="Paused">Paused</button></div>
+      </div>
+      <table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table>
+      <div class="pager"><span id="pinfo"></span><div class="r"><button class="btn sm" id="prev">Previous</button><button class="btn sm" id="next">Next</button></div></div>
+    </div>
+    <div class="watermark">Sample UI · ConvoHub × BoardUI-style patterns · Vironex theme · static demo data</div>
+  </section>
+
+  <!-- INBOX -->
+  <section class="page" id="p-inbox" style="padding:26px 26px 26px">
+    <div class="inbox">
+      <div class="ilist">
+        <div class="hd">
+          <div class="field" style="min-width:0"><svg class="i" style="width:15px;height:15px"><use href="#search"/></svg><input placeholder="Search conversations"></div>
+          <div class="tabs seg" style="margin-top:10px"><button class="on">Open 12</button><button>Mine 5</button><button>Bot 7</button><button>Closed</button></div>
+        </div>
+        <div class="scroll" id="convs"></div>
+      </div>
+      <div class="thread">
+        <div class="hd">
+          <div class="ava" style="border-radius:50%;width:34px;height:34px;background:#E1306C" id="thAva">AS</div>
+          <div><b id="thName">Ananya Sharma</b><div style="color:var(--mut);font-size:11px" id="thSub">WhatsApp · +91 9xxxx x1207</div></div>
+          <div class="r"><span class="tag t-live"><span class="d"></span>19h left</span><button class="btn sm">Assign</button><button class="btn sm pri" onclick="toast('Conversation resolved')"><svg class="i" style="width:13px;height:13px"><use href="#check"/></svg>Resolve</button></div>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <div class="qr" id="qr"><button>/menu</button><button>/hours</button><button>/order-status</button><button>/offer-dec</button><button>📎 Template</button></div>
+          <div class="cbox"><svg class="i" style="color:var(--mut)"><use href="#clip"/></svg><input id="cin" placeholder="Type a reply, or / for quick replies"><button class="btn pri sm" id="csend"><svg class="i" style="width:13px;height:13px"><use href="#send"/></svg>Send</button></div>
+          <div class="window"><svg class="i" style="width:12px;height:12px"><use href="#clock"/></svg>Free-form replies allowed for 19h. After that, a paid template is required (utility ₹0.115).</div>
+        </div>
+      </div>
+      <div class="cpanel">
+        <div class="ava big" style="background:#E1306C;border-radius:50%">AS</div>
+        <h4>Ananya Sharma</h4><div class="c">Bandra, Mumbai · Customer since Mar 2026</div>
+        <div style="display:flex;gap:6px;justify-content:center;margin-top:12px"><button class="btn sm">Call</button><button class="btn sm">Add deal</button></div>
+        <div class="sec"><div class="lb">Lifetime</div>
+          <div class="kv"><span>Orders</span><b>14</b></div><div class="kv"><span>Spend</span><b class="mono">₹9,860</b></div><div class="kv"><span>Avg. basket</span><b class="mono">₹704</b></div><div class="kv"><span>Opt-in</span><b style="color:#1E9E5A">Marketing ✓</b></div></div>
+        <div class="sec"><div class="lb" style="display:flex;align-items:center;gap:6px"><svg class="i" style="width:12px;height:12px;color:#7A5AF8"><use href="#spark"/></svg>AI suggestions from this chat</div>
+          <div style="border:1px solid color-mix(in srgb,#7A5AF8 40%,transparent);border-radius:10px;padding:10px;background:color-mix(in srgb,#7A5AF8 7%,transparent);text-align:left">
+          <div class="kv"><span>Interest</span><b style="color:var(--red)">🔥 Hot</b></div><div class="kv"><span>Headcount</span><b>40</b></div><div class="kv"><span>Deal</span><b class="mono">₹24,000</b></div><div class="kv"><span>Task</span><b>Send quote · today 5 pm</b></div>
+          <div style="color:var(--dim);font-size:10.5px;margin:6px 0">“need it for ~40 people, budget around 24k”</div>
+          <div style="display:flex;gap:6px"><button class="btn pri sm" style="flex:1;justify-content:center" onclick="toast('Applied to CRM: interest, deal, task')">Apply all</button><button class="btn sm" onclick="this.closest('.sec').style.display='none'">Dismiss</button></div></div></div>
+        <div class="sec"><div class="lb">Tasks</div><div class="kv"><span style="color:var(--red)">Call re: catering quote</span><b style="color:var(--red)">Overdue</b></div><a style="color:var(--brand-tx);font-size:11.5px;cursor:pointer" onclick="go('c360')">Open Contact 360 →</a></div>
+        <div class="sec"><div class="lb">Tags</div><div class="tags"><span>VIP</span><span>Oat-milk</span><span>Weekend</span><span>Delivery</span></div></div>
+        <div class="sec"><div class="lb">Open deal</div><div class="kv"><span>Office catering · Dec</span><b class="mono">₹24,000</b></div><div class="bar" style="margin-top:4px"><i style="width:60%"></i></div><div style="color:var(--mut);font-size:10.5px;margin-top:5px">Stage: Proposal sent (3 of 5)</div></div>
+        <div class="sec"><div class="lb">Team note</div><div class="note">Prefers delivery after 6 pm. Allergic to nuts, flag on every order.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI page -->
+  <section class="page" id="p-contacts"><div id="r-contacts"></div></section>
+  <section class="page" id="p-pipeline"><div id="r-pipeline"></div></section>
+  <section class="page" id="p-broadcasts"><div id="r-broadcasts"></div></section>
+  <section class="page" id="p-autoreply"><div id="r-autoreply"></div></section>
+  <section class="page" id="p-flows"><div id="r-flows"></div></section>
+  <section class="page" id="p-templates"><div id="r-templates"></div></section>
+  <section class="page" id="p-channels"><div id="r-channels"></div></section>
+  <section class="page" id="p-team"><div id="r-team"></div></section>
+  <section class="page" id="p-wallet"><div id="r-wallet"></div></section>
+  <section class="page" id="p-agency"><div id="r-agency"></div></section>
+  <section class="page" id="p-settings"><div id="r-settings"></div></section>
+  <section class="page" id="p-tasks"><div id="r-tasks"></div></section>
+  <section class="page" id="p-c360"><div id="r-c360"></div></section>
+  <section class="page" id="p-segments"><div id="r-segments"></div></section>
+  <section class="page" id="p-report"><div id="r-report"></div></section>
+  <section class="page" id="p-tplnew"><div id="r-tplnew"></div></section>
+  <section class="page" id="p-integrations"><div id="r-integrations"></div></section>
+  <section class="page" id="p-billing"><div id="r-billing"></div></section>
+
+  <section class="page" id="p-ai">
+    <div class="ph"><div><h1>AI Agent</h1><p>Claude-powered replies trained on your menu, FAQs and policies.</p></div><div class="r"><button class="btn pri" onclick="openAgent()"><svg class="i" style="width:15px;height:15px"><use href="#spark"/></svg>Open agent chat</button></div></div>
+    <div class="stats" id="aistats"></div>
+    <div class="grid2">
+      <div class="card"><div class="ch"><div><h3>Recent agent activity</h3><div class="sub">Agent log (BoardUI agent-log pattern)</div></div></div><div id="alog"></div></div>
+      <div class="card"><div class="ch"><div><h3>Knowledge sources</h3><div class="sub">What the agent can read</div></div></div><div id="kb"></div></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- notifications -->
+<div class="pop" id="notif">
+  <div class="hd"><b>Notifications</b><button onclick="markRead()">Mark all read</button></div>
+  <div id="nlist"></div>
+</div>
+
+<!-- command palette -->
+<div class="cmdk" id="cmdk"><div class="box">
+  <div class="in"><svg class="i" style="color:var(--mut)"><use href="#search"/></svg><input id="cmdIn" placeholder="Type a command or search…"><span class="kbd">ESC</span></div>
+  <div id="cmdList" style="max-height:360px;overflow:auto;padding-bottom:8px"></div>
+</div></div>
+
+<!-- agent drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="hd"><div class="mark" style="width:30px;height:30px"><svg class="i"><use href="#spark"/></svg></div><div><b>ConvoHub AI</b><div style="color:var(--mut);font-size:11px">Workspace analyst · Claude</div></div><div class="r"><button class="ib" onclick="closeAgent()"><svg class="i"><use href="#x"/></svg></button></div></div>
+  <div class="agent" id="agent">
+    <div class="amsg">Hi Vivek. I can analyse your conversations, draft broadcasts, or find customers at risk. What do you need?</div>
+  </div>
+  <div class="sugg" id="sugg"><button>Why did read rate drop last week?</button><button>Draft a Christmas broadcast</button><button>Who hasn't ordered in 30 days?</button></div>
+  <div class="composer"><div class="cbox"><input id="ain" placeholder="Ask about your workspace…"><button class="btn pri sm" id="asend"><svg class="i" style="width:13px;height:13px"><use href="#send"/></svg></button></div></div>
+</aside>
+
+<div class="toast" id="toast"><svg class="i" style="width:15px;height:15px"><use href="#check"/></svg><span></span></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ic=(id,st='')=>`<svg class="i" style="${st}"><use href="#${id}"/></svg>`;
+function toast(t){const e=$('#toast');e.querySelector('span').textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* theme */
+const tb=$('#themeBtn');
+function setTheme(t){document.documentElement.dataset.theme=t;tb.innerHTML=ic(t==='dark'?'sun':'moon');try{localStorage.setItem('ch-theme',t)}catch(e){}drawChart()}
+tb.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const qt=new URLSearchParams(location.search).get('t');
+
+/* nav */
+function go(p,title){$$('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));$('#crumb').textContent=title||{overview:'Overview',inbox:'Inbox',ai:'AI Agent'}[p];if(p==='overview')countUp()}
+$$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');go(b.dataset.p,b.dataset.t);if(b.dataset.t)toast(b.dataset.t+' screen not in this sample, showing Overview')});
+
+/* stats */
+const ranges={'7D':1/4.2,'30D':1,'90D':2.9};let R=1;
+const statDefs=[
+ {l:'Conversations',ico:'msg',v:4826,d:12.4,c:'var(--brand)',fmt:n=>Math.round(n).toLocaleString('en-IN')},
+ {l:'Revenue attributed',ico:'rupee',v:386400,d:18.1,c:'var(--teal)',fmt:n=>'₹'+(n/100000).toFixed(2)+'L'},
+ {l:'Read rate',ico:'check',v:91.2,d:-1.8,c:'var(--ig)',fmt:n=>n.toFixed(1)+'%',pct:1},
+ {l:'Avg. first reply',ico:'zap',v:2.4,d:-18,c:'#25D366',fmt:n=>n.toFixed(1)+' min',inv:1,pct:1},
+];
+function spark(c,seed){let p=[],y=20;for(let i=0;i<14;i++){y=Math.max(4,Math.min(32,y+Math.sin(i*1.3+seed)*6+(i/3)));p.push([i*7,36-y])}const d='M'+p.map(q=>q.join(',')).join(' L');return `<svg class="spark" viewBox="0 0 92 36"><defs><linearGradient id="g${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d} L91,36 L0,36Z" fill="url(#g${seed})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></svg>`}
+function renderStats(){ $('#stats').innerHTML=statDefs.map((s,i)=>{const good=s.inv?s.d<0:s.d>0;return `<div class="card stat"><div class="l"><span class="ic" style="color:${s.c}">${ic(s.ico)}</span>${s.l}</div><div class="v" data-i="${i}">0</div><span class="delta ${good?'up':'down'}">${s.d>0?'↑':'↓'} ${Math.abs(s.d)}%</span><span class="vs">vs previous</span>${spark(s.c,i+1)}</div>`}).join('');countUp()}
+function countUp(){$$('#stats .v').forEach(el=>{const s=statDefs[el.dataset.i];const tgt=s.pct?s.v:s.v*R;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=s.fmt(tgt*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+$$('#range button').forEach(b=>b.onclick=()=>{$$('#range button').forEach(x=>x.classList.remove('on'));b.classList.add('on');R=ranges[b.textContent];countUp();drawChart()});
+
+/* chart */
+const days=30,wa=[],ig=[],rev=[];
+for(let i=0;i<days;i++){const w=110+Math.sin(i/3)*28+i*2.6+(i%7>4?35:0);const g=42+Math.cos(i/4)*12+i*1.1+(i%7>4?14:0);wa.push(Math.round(w));ig.push(Math.round(g));rev.push(Math.round((w*62+g*48)))}
+function lbl(i){const d=new Date(2026,10,9+i);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
+function drawChart(){const box=$('#chart');if(!box.offsetWidth)return;const W=box.offsetWidth,H=320,pl=34,pr=40,pt=10,pb=26;const n=R<1?7:days;const s=days-n;const A=wa.slice(s),B=ig.slice(s),C=rev.slice(s);
+ const max=Math.max(...A.map((v,i)=>v+B[i]))*1.1,rmax=Math.max(...C)*1.15;const bw=(W-pl-pr)/n;const x=i=>pl+i*bw+bw/2;const y=v=>pt+(H-pt-pb)*(1-v/max);const yr=v=>pt+(H-pt-pb)*(1-v/rmax);
+ const css=getComputedStyle(document.documentElement);const line=css.getPropertyValue('--line'),dim=css.getPropertyValue('--dim');
+ let g='';for(let k=0;k<=4;k++){const v=max*k/4,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${line}" stroke-dasharray="${k?'3 4':''}"/><text x="${pl-8}" y="${yy+3}" text-anchor="end" fill="${dim}" font-size="10">${Math.round(v)}</text><text x="${W-pr+8}" y="${pt+(H-pt-pb)*(1-k/4)+3}" fill="${dim}" font-size="10">₹${Math.round(rmax*k/4/1000)}k</text>`}
+ let bars='';const w=Math.min(18,bw*.62);A.forEach((v,i)=>{const yb=y(B[i]),ya=y(v+B[i]);bars+=`<g class="bg" data-i="${i}"><rect x="${x(i)-bw/2}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent"/><rect x="${x(i)-w/2}" y="${yb}" width="${w}" height="${H-pb-yb}" rx="3" fill="var(--ig)" opacity=".85"/><rect x="${x(i)-w/2}" y="${ya}" width="${w}" height="${yb-ya-1.5}" rx="3" fill="var(--brand)"/></g>`;if(n<=7||i%5===0)bars+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" fill="${dim}" font-size="10">${n<=7?['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]:lbl(i)}</text>`});
+ const ld=C.map((v,i)=>(i?'L':'M')+x(i)+','+yr(v)).join(' ');
+ box.querySelector('svg')?.remove();box.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}">${g}${bars}<path d="${ld}" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${C.map((v,i)=>`<circle cx="${x(i)}" cy="${yr(v)}" r="${n<=7?3.5:0}" fill="var(--teal)"/>`).join('')}</svg>`);
+ const tip=$('#tip');box.querySelectorAll('.bg').forEach(el=>{el.onmouseenter=()=>{const i=+el.dataset.i;tip.innerHTML=`<b>${n<=7?['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]:lbl(i)}</b><div><span>WhatsApp</span><span>${A[i]}</span></div><div><span>Instagram</span><span>${B[i]}</span></div><div><span>Revenue</span><span>₹${C[i].toLocaleString('en-IN')}</span></div>`;tip.style.opacity=1;let l=x(i)+14;if(l>W-170)l=x(i)-170;tip.style.left=l+'px';tip.style.top='20px'};el.onmouseleave=()=>tip.style.opacity=0})}
+window.addEventListener('resize',drawChart);
+
+/* alerts */
+const alerts=[
+ {c:'var(--red)',i:'alert',t:'Template "diwali_offer_v2" rejected',p:'Meta flagged promotional wording in a UTILITY template. Re-submit as MARKETING.',a:['Fix template','Details']},
+ {c:'var(--amber)',i:'wallet',t:'Wallet runs out in ~9 days',p:'At the current 30-day burn (₹2,050/day). Auto top-up is off.',a:['Top up','Enable auto']},
+ {c:'var(--teal)',i:'clock',t:'7 chats waiting over 30 min',p:'Weekend volume is up 31%. Consider routing overflow to the AI agent.',a:['Open inbox']},
+];
+$('#alerts').innerHTML=alerts.map(a=>`<div class="alert"><div class="ic" style="color:${a.c};background:color-mix(in srgb,${a.c} 14%,transparent)">${ic(a.i)}</div><div><b>${a.t}</b><p>${a.p}</p><div class="act">${a.a.map((x,k)=>`<button class="btn sm ${k?'':'pri'}" onclick="${x==='Open inbox'?"document.querySelector('[data-p=inbox]').click()":"toast('"+x+"')"}">${x}</button>`).join('')}</div></div></div>`).join('');
+
+/* donut */
+const mix=[['WhatsApp',68,'var(--brand)'],['Instagram DM',24,'var(--ig)'],['IG comments',8,'var(--teal)']];let off=25;
+$('#donut').innerHTML=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--s3)" stroke-width="5"/>`+mix.map(m=>{const s=`<circle cx="21" cy="21" r="15.9" fill="none" stroke="${m[2]}" stroke-width="5" stroke-dasharray="${m[1]-1} ${101-m[1]}" stroke-dashoffset="${off}" stroke-linecap="round"/>`;off-=m[1];return s}).join('')+`<text x="21" y="21" text-anchor="middle" font-size="6" font-weight="700" fill="var(--tx)" font-family="Montserrat">4.8k</text><text x="21" y="26.5" text-anchor="middle" font-size="2.8" fill="var(--mut)" font-family="Montserrat">chats</text>`;
+$('#donutLg').innerHTML=mix.map(m=>`<div><i style="background:${m[2]}"></i>${m[0]}<b>${m[1]}%</b></div>`).join('');
+
+/* meters */
+const spend=[['Marketing','₹38,420',72,'var(--brand)'],['Utility','₹4,960',22,'var(--teal)'],['Authentication','₹1,380',9,'var(--ig)'],['Service','Free',3,'var(--dim)']];
+$('#meters').innerHTML=spend.map(s=>`<div class="meter"><div class="t"><span>${s[0]}</span><span class="mono">${s[1]}</span></div><div class="bar"><i style="width:${s[2]}%;background:${s[3]}"></i></div></div>`).join('');
+
+/* team */
+const team=[['Riya M.','#7A5AF8',1.6,94],['Arjun P.','#E8B931',2.1,88],['AI Agent','#62929E',0.1,99],['Neha S.','#E1306C',4.8,71]];
+$('#team').innerHTML=team.map(t=>`<div class="client"><div class="ava" style="background:${t[1]};border-radius:50%">${t[0].split(' ').map(w=>w[0]).join('')}</div><div><div class="n">${t[0]}</div><div class="m">${t[2]} min median</div></div><div class="h">${ring(t[3])}</div></div>`).join('');
+function ring(p){const c=p>90?'#25D366':p>80?'var(--brand)':'var(--amber)';return `<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--s3)" stroke-width="3.5"/><circle cx="18" cy="18" r="15" fill="none" stroke="${c}" stroke-width="3.5" stroke-dasharray="${p*.942} 100" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="700" fill="var(--tx)" font-family="Montserrat">${p}</text></svg>`}
+
+/* table */
+const rows=[
+ ['Christmas pre-orders','WA','Scheduled',8420,0,0,'₹0','Dec 20'],
+ ['Weekend brunch combo','WA','Live',6210,92.4,14.2,'₹41,820','Dec 07'],
+ ['New winter menu','IG','Completed',3890,88.1,9.8,'₹18,240','Nov 28'],
+ ['Loyalty points reminder','WA','Completed',5120,94.6,21.5,'₹56,300','Nov 22'],
+ ['Diwali sweets box','WA','Completed',9340,90.2,17.9,'₹1,12,400','Oct 30'],
+ ['Cold brew launch','IG','Paused',2110,71.4,4.1,'₹3,980','Dec 03'],
+ ['Office catering B2B','WA','Live',640,96.8,27.3,'₹68,000','Dec 05'],
+ ['Feedback survey (Flows)','WA','Completed',4400,89.9,33.0,'₹0','Nov 15'],
+ ['Reels giveaway DM','IG','Completed',7730,84.5,12.6,'₹9,600','Nov 10'],
+ ['Abandoned cart nudge','WA','Live',1290,93.1,18.4,'₹22,750','Daily'],
+];
+const cols=[['Campaign',0],['Channel',1],['Status',2],['Recipients',3],['Read rate',4],['CTR',5],['Revenue',6],['Date',7]];
+let sortC=3,sortD=-1,filt='all',page=0,PER=6;
+const stCls={Live:'t-live',Scheduled:'t-sched',Completed:'t-done',Paused:'t-paused'};
+function rv(r){return +String(r[6]).replace(/[₹,]/g,'')||0}
+function renderTable(){$('#thead').innerHTML=cols.map(c=>`<th data-c="${c[1]}">${c[0]}<span class="s">${sortC===c[1]?(sortD>0?'▲':'▼'):'↕'}</span></th>`).join('');
+ $$('#thead th').forEach(th=>th.onclick=()=>{const c=+th.dataset.c;sortD=sortC===c?-sortD:-1;sortC=c;renderTable()});
+ const q=$('#q').value.toLowerCase();let d=rows.filter(r=>(filt==='all'||r[2]===filt)&&r[0].toLowerCase().includes(q));
+ d.sort((a,b)=>{const A=sortC===6?rv(a):a[sortC],B=sortC===6?rv(b):b[sortC];return (A>B?1:A<B?-1:0)*sortD});
+ const pages=Math.max(1,Math.ceil(d.length/PER));page=Math.min(page,pages-1);const view=d.slice(page*PER,page*PER+PER);
+ $('#tbody').innerHTML=view.map(r=>`<tr><td><b style="font-weight:600">${r[0]}</b></td><td><span class="chn"><i style="background:${r[1]==='WA'?'var(--wa)':'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)'}">${r[1]==='WA'?'W':'IG'}</i>${r[1]==='WA'?'WhatsApp':'Instagram'}</span></td><td><span class="tag ${stCls[r[2]]}"><span class="d"></span>${r[2]}</span></td><td class="num">${r[3].toLocaleString('en-IN')}</td><td>${r[4]?`<div class="rate"><div class="bar"><i style="width:${r[4]}%"></i></div><span class="mono" style="font-size:11.5px">${r[4]}%</span></div>`:'<span style="color:var(--dim)">—</span>'}</td><td class="num">${r[5]?r[5]+'%':'—'}</td><td class="num">${r[6]}</td><td style="color:var(--mut)">${r[7]}</td></tr>`).join('')||`<tr><td colspan="8" style="text-align:center;color:var(--mut);padding:30px">No campaigns match</td></tr>`;
+ $('#pinfo').textContent=`Showing ${d.length?page*PER+1:0}–${page*PER+view.length} of ${d.length}`;$('#prev').disabled=page===0;$('#next').disabled=page>=pages-1;$('#prev').style.opacity=page===0?.4:1;$('#next').style.opacity=page>=pages-1?.4:1}
+$('#q').oninput=()=>{page=0;renderTable()};
+$$('#chips .chip').forEach(c=>c.onclick=()=>{$$('#chips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');filt=c.dataset.f;page=0;renderTable()});
+$('#prev').onclick=()=>{page--;renderTable()};$('#next').onclick=()=>{page++;renderTable()};
+
+/* inbox */
+const convs=[
+ ['Ananya Sharma','#E1306C','W','Can I get the brunch combo delivered by 1?','2m',2,1],
+ ['Rohit Verma','#7A5AF8','I','Loved the reel! Is the cold brew vegan?','6m',1],
+ ['Meera Iyer','#E8B931','W','Order #4821 hasn\'t arrived yet','11m',3],
+ ['Kabir Khan','#62929E','W','🤖 AI: Shared opening hours','18m',0],
+ ['Sana Q.','#F05252','I','Do you do birthday cakes?','34m',1],
+ ['Office · Acme Labs','#A5BF13','W','Confirming 40 lunches on Friday','1h',0],
+ ['Dev Patel','#3F7482','W','Thanks, that\'s all!','2h',0],
+ ['Ira Bose','#B98A00','I','📷 Sent a photo','3h',0],
+];
+$('#convs').innerHTML=convs.map((c,i)=>`<div class="conv ${i===0?'on':''}" data-i="${i}"><div class="ava" style="background:${c[1]}">${c[0].split(' ').map(w=>w[0]).join('').slice(0,2)}<em style="background:${c[2]==='W'?'var(--wa)':'var(--ig)'}">${c[2]==='W'?'W':'IG'}</em></div><div class="b"><div class="t">${c[0]}<span>${c[4]}</span></div><p>${c[3]}${c[5]?`<span class="un">${c[5]}</span>`:''}</p></div></div>`).join('');
+$$('.conv').forEach(el=>el.onclick=()=>{$$('.conv').forEach(x=>x.classList.remove('on'));el.classList.add('on');const c=convs[el.dataset.i];$('#thName').textContent=c[0];$('#thAva').textContent=c[0].split(' ').map(w=>w[0]).join('').slice(0,2);$('#thAva').style.background=c[1];$('#thSub').textContent=(c[2]==='W'?'WhatsApp · +91 9xxxx x1207':'Instagram DM · @'+c[0].toLowerCase().replace(/[^a-z]/g,''));});
+const thread=[
+ ['day','Today'],
+ ['in','Hi! Is the weekend brunch combo available for delivery today?','12:41'],
+ ['ai','Yes 😊 The brunch combo (₹549) is available for delivery till 3 pm today. Want me to add it to a cart for you?','12:41'],
+ ['in','Yes please, 2 of them. Can it arrive by 1?','12:43'],
+ ['out','Hi Ananya, Riya here! Adding 2 combos now. Earliest slot is 1:15 pm to Bandra West, does that work?<div class="prod"><div class="im"></div><div><b style="font-size:12px">Weekend Brunch Combo × 2</b><div style="color:var(--mut);font-size:11px" class="mono">₹1,098 · nut-free ✓</div></div><button class="btn sm pri" style="margin-left:auto">Confirm order</button></div>','12:44'],
+ ['in','Can I get the brunch combo delivered by 1? Super hungry 😅','12:46'],
+];
+function renderThread(){$('#msgs').innerHTML=thread.map(m=>m[0]==='day'?`<div class="day">${m[1]}</div>`:`<div class="bub ${m[0]==='in'?'in':'out'} ${m[0]==='ai'?'ai':''}">${m[0]==='ai'?`<div class="aitag">${ic('spark','width:11px;height:11px')} AI Agent</div>`:''}${m[1]}<small>${m[2]}${m[0]!=='in'?' ✓✓':''}</small></div>`).join('');$('#msgs').scrollTop=1e5}
+function sendMsg(t){if(!t.trim())return;thread.push(['out',t,new Date().toTimeString().slice(0,5)]);renderThread();$('#cin').value=''}
+$('#csend').onclick=()=>sendMsg($('#cin').value);$('#cin').onkeydown=e=>{if(e.key==='Enter')sendMsg(e.target.value)};
+const qrs={'/menu':'Here\'s our full menu 👉 urbanroots.cafe/menu','/hours':'We\'re open 8 am–11 pm, all days.','/order-status':'Your order is out for delivery and should reach you in ~20 min 🛵','/offer-dec':'December special: 20% off all hot chocolates with code COSY20 ☕'};
+$$('#qr button').forEach(b=>b.onclick=()=>{if(qrs[b.textContent])$('#cin').value=qrs[b.textContent];else toast('Template picker would open (shows per-message cost)');$('#cin').focus()});
+
+/* AI page */
+$('#aistats').innerHTML=[['Chats handled by AI','2,184','45% of total','var(--teal)'],['Hand-offs to humans','312','14% of AI chats','var(--amber)'],['CSAT on AI replies','4.6 / 5','from 820 ratings','var(--brand)'],['Avg. AI reply time','3.8 s','p95 6.1 s','#25D366']].map(s=>`<div class="card stat"><div class="l"><span class="ic" style="color:${s[3]}">${ic('spark')}</span>${s[0]}</div><div class="v">${s[1]}</div><span class="vs" style="margin:0">${s[2]}</span></div>`).join('');
+$('#alog').innerHTML=[['check','#25D366','Answered "opening hours" for Kabir Khan','18m ago'],['tag','var(--teal)','Tagged Meera Iyer as "delivery-issue" and handed off to Riya','24m ago'],['check','#25D366','Shared menu PDF with 3 Instagram DMs','41m ago'],['alert','var(--amber)','Low confidence on "gluten-free cake" question, escalated','1h ago'],['check','#25D366','Collected 6 WhatsApp Flow survey responses','2h ago']].map(a=>`<div class="alert"><div class="ic" style="color:${a[1]};background:color-mix(in srgb,${a[1]} 14%,transparent)">${ic(a[0])}</div><div><b>${a[2]}</b><p>${a[3]}</p></div></div>`).join('');
+$('#kb').innerHTML=[['Menu & prices (PDF)','Synced 2h ago',100],['FAQ sheet','42 Q&As',100],['Delivery policy','Synced 1d ago',100],['Shopify catalogue','Syncing… 64%',64]].map(k=>`<div class="meter"><div class="t"><span>${k[0]}</span><span>${k[1]}</span></div><div class="bar"><i style="width:${k[2]}%"></i></div></div>`).join('');
+
+/* notifications */
+const notes=[['msg','var(--brand)','<b>Ananya Sharma</b> replied on WhatsApp','2m',1],['alert','var(--red)','Template <b>diwali_offer_v2</b> was rejected by Meta','1h',1],['send','var(--teal)','Broadcast <b>Weekend brunch combo</b> reached 6,210 contacts','3h',1],['users','#7A5AF8','<b>Neha S.</b> accepted your invite as Agent','1d',0],['wallet','var(--amber)','Wallet top-up of <b>₹10,000</b> received (GST invoice ready)','2d',0]];
+function renderNotes(){$('#nlist').innerHTML=notes.map(n=>`<div class="nt ${n[4]?'unread':''}"><div class="ic" style="color:${n[1]};background:color-mix(in srgb,${n[1]} 14%,transparent)">${ic(n[0])}</div><div><p>${n[2]}</p><small>${n[3]} ago</small></div></div>`).join('')}
+function markRead(){notes.forEach(n=>n[4]=0);renderNotes();$('.badge-dot').style.display='none'}
+$('#bellBtn').onclick=e=>{e.stopPropagation();$('#notif').classList.toggle('on')};
+document.addEventListener('click',e=>{if(!$('#notif').contains(e.target))$('#notif').classList.remove('on')});
+
+/* command palette */
+const cmds=[['Navigate','Go to Overview','home',()=>$('[data-p=overview]').click(),'G O'],['Navigate','Go to Inbox','inbox',()=>$('[data-p=inbox]').click(),'G I'],['Navigate','Go to AI Agent','spark',()=>$('[data-p=ai]').click(),'G A'],['Actions','New broadcast','send',()=>toast('New broadcast composer would open'),'B'],['Actions','Ask ConvoHub AI','spark',()=>openAgent(),'A'],['Actions','Toggle light / dark theme','sun',()=>tb.click(),'T'],['Actions','Top up wallet','wallet',()=>toast('Top-up flow would open (Razorpay)'),''],['Contacts','Ananya Sharma · VIP','users',()=>$('[data-p=inbox]').click(),''],['Contacts','Office · Acme Labs','users',()=>$('[data-p=inbox]').click(),'']];
+let sel=0,shown=cmds;
+function renderCmd(){const q=$('#cmdIn').value.toLowerCase();shown=cmds.filter(c=>c[1].toLowerCase().includes(q));sel=Math.min(sel,Math.max(0,shown.length-1));let g='',h='';shown.forEach((c,i)=>{if(c[0]!==g){g=c[0];h+=`<div class="grp">${g}</div>`}h+=`<div class="it ${i===sel?'sel':''}" data-i="${i}">${ic(c[2],'color:var(--mut)')}${c[1]}${c[4]?`<span class="kbd">${c[4]}</span>`:''}</div>`});$('#cmdList').innerHTML=h||'<div class="grp">No results</div>';$$('#cmdList .it').forEach(el=>el.onclick=()=>runCmd(+el.dataset.i))}
+function runCmd(i){const c=shown[i];closeCmd();c&&c[3]()}
+function openCmd(){$('#cmdk').classList.add('on');$('#cmdIn').value='';sel=0;renderCmd();setTimeout(()=>$('#cmdIn').focus(),30)}
+function closeCmd(){$('#cmdk').classList.remove('on')}
+$('#cmdIn').oninput=()=>{sel=0;renderCmd()};
+$('#cmdk').onclick=e=>{if(e.target.id==='cmdk')closeCmd()};
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmd()}if(!$('#cmdk').classList.contains('on')){if(e.key==='Escape')closeAgent();return}if(e.key==='Escape')closeCmd();if(e.key==='ArrowDown'){sel=Math.min(sel+1,shown.length-1);renderCmd()}if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);renderCmd()}if(e.key==='Enter')runCmd(sel)});
+
+/* agent drawer */
+function openAgent(){$('#drawer').classList.add('on');$('#scrim').classList.add('on');setTimeout(()=>$('#ain').focus(),200)}
+function closeAgent(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeAgent;
+const answers={
+ 'read':`Read rate fell from <b>93.0%</b> to <b>91.2%</b>. Most of the drop is the <b>Cold brew launch</b> on Instagram (71.4%), sent at 11:40 pm. WhatsApp campaigns held at 92–95%.<br><br><b>Suggestion:</b> resend to non-readers on Saturday 10 am. Estimated cost <span class="mono">₹520</span>.`,
+ 'christmas':`Here's a draft (MARKETING template, 1 button):<div class="prod" style="display:block"><b>🎄 Christmas at Urban Roots</b><br>Pre-order our plum cake & hot chocolate kit by Dec 20 and get free delivery. Reply <b>CAKE</b> to reserve.<br><button class="btn sm pri" style="margin-top:8px">Pre-order now</button></div>Audience: 8,420 opted-in contacts · est. cost <span class="mono">₹7,267</span>.`,
+ 'default':`I found <b>612 contacts</b> who ordered 2+ times but not in the last 30 days. 74% are WhatsApp-first. I can build a "We miss you" segment and draft a 15%-off win-back broadcast. Want that?`};
+function ask(t){if(!t.trim())return;const a=$('#agent');a.insertAdjacentHTML('beforeend',`<div class="amsg u">${t}</div><div class="think"><span class="sp"></span>Analysing 30 days of conversations…</div>`);a.scrollTop=1e5;$('#ain').value='';$('#sugg').style.display='none';
+ setTimeout(()=>{a.lastElementChild.remove();a.insertAdjacentHTML('beforeend',`<div class="step">${ic('check')}Queried 4,826 conversations</div><div class="step">${ic('check')}Compared 10 campaigns</div>`);a.scrollTop=1e5},900);
+ setTimeout(()=>{const k=/read|drop/i.test(t)?'read':/christmas|broadcast|draft/i.test(t)?'christmas':'default';a.insertAdjacentHTML('beforeend',`<div class="amsg">${answers[k]}</div>`);a.scrollTop=1e5},1700)}
+$$('#sugg button').forEach(b=>b.onclick=()=>ask(b.textContent));$('#asend').onclick=()=>ask($('#ain').value);$('#ain').onkeydown=e=>{if(e.key==='Enter')ask(e.target.value)};
+
+/* init */
+renderStats();renderTable();renderThread();renderNotes();
+let st=null;try{st=localStorage.getItem('ch-theme')}catch(e){}setTheme(qt||st||'dark');
+
+/* ===== v2: channel toggle + all pages ===== */
+let CH='wa';
+const isWA=()=>CH==='wa';
+const chName=()=>isWA()?'WhatsApp':'Instagram';
+const chBadge=c=>c==='wa'?'<span class="chn"><i style="background:var(--wa)">W</i>WhatsApp</span>':'<span class="chn"><i class="ig-grad">IG</i>Instagram</span>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PH=(t,s,r='')=>`<div class="ph"><div><h1>${t}</h1><p>${s}</p></div><div class="r">${r}</div></div>`;
+const sw=(on,id='')=>`<button class="sw ${on?'on':''}" ${id?`data-k="${id}"`:''} onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'Enabled':'Disabled')"></button>`;
+const icoBox=(i,c)=>`<div class="ico" style="color:${c};background:color-mix(in srgb,${c} 14%,transparent)">${ic(i)}</div>`;
+const AV=(n,c,s='')=>`<div class="ava" style="background:${c};border-radius:50%;${s}">${n.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>`;
+const rupee=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ---------- Contacts ---------- */
+const people=[
+ ['Ananya Sharma','#E1306C','wa','VIP, Oat-milk','Marketing ✓','2m ago',9860,14],
+ ['Rohit Verma','#7A5AF8','ig','Reel lead','24h window open','6m ago',0,0],
+ ['Meera Iyer','#E8B931','wa','Delivery issue','Utility only','11m ago',4320,6],
+ ['Kabir Khan','#62929E','wa','Regular','Marketing ✓','18m ago',2210,4],
+ ['Sana Q.','#F05252','ig','Cake enquiry','24h window open','34m ago',0,0],
+ ['Acme Labs (Office)','#A5BF13','wa','B2B, Catering','Marketing ✓','1h ago',68000,9],
+ ['Dev Patel','#3F7482','wa','Weekend','Marketing ✓','2h ago',1540,3],
+ ['Ira Bose','#B98A00','ig','Story mention','Window closed','3h ago',820,1],
+ ['@foodie.mumbai','#DD2A7B','ig','Influencer','Window closed','2d ago',0,0],
+ ['Nikhil Rao','#3B82F6','wa','Lapsed 30d','Opted out ✕','34d ago',3100,5],
+];
+function renderContacts(){
+ const list=people.filter(p=>p[2]===CH);
+ const segs=isWA()?[['All contacts','8,420'],['Opted-in marketing','7,960'],['VIP (LTV > ₹5k)','612'],['Lapsed 30 days','1,240'],['Bandra / Khar','2,180'],['Opted out','460']]:[['All IG contacts','5,310'],['24h window open','386'],['Commented on a reel (7d)','1,120'],['Story mentions','214'],['Followers who DM’d','2,940']];
+ $('#r-contacts').innerHTML=PH('Contacts',`${chName()} contacts, segments and consent status.`,`<button class="btn" onclick="toast('CSV import would open')">Import CSV</button><button class="btn pri" onclick="toast('Add contact form would open')">${ic('plus','width:15px;height:15px')}Add contact</button>`)+
+ `<div class="grid-main" style="grid-template-columns:260px 1fr"><div class="card"><div class="lbl">Segments</div>${segs.map((s,i)=>`<button class="opt ${i?'':'on'}" style="margin-bottom:6px" onclick="this.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));this.classList.add('on')"><div><b>${s[0]}</b></div><span class="n">${s[1]}</span></button>`).join('')}<button class="btn sm" style="margin-top:8px;width:100%;justify-content:center">${ic('plus','width:13px;height:13px')}New segment</button></div>
+ <div class="card"><div class="tbar"><div class="field"><svg class="i" style="width:15px;height:15px"><use href="#search"/></svg><input placeholder="Search name, ${isWA()?'phone':'@handle'}, tag…"></div><div class="chips"><button class="chip on">All</button><button class="chip">Has deal</button><button class="chip">Unassigned</button></div></div>
+ <table><thead><tr><th>Contact</th><th>Channel</th><th>Tags</th><th>${isWA()?'Consent':'Messaging window'}</th><th>Last seen</th><th>Orders</th><th>LTV</th></tr></thead><tbody>${list.map(p=>`<tr><td><span style="display:flex;align-items:center;gap:9px">${AV(p[0],p[1],'width:28px;height:28px;font-size:10px')}<b style="font-weight:600">${p[0]}</b></span></td><td>${chBadge(p[2])}</td><td><div class="tags">${p[3].split(', ').map(t=>`<span>${t}</span>`).join('')}</div></td><td><span class="tag ${/✓|open/.test(p[4])?'t-live':/✕/.test(p[4])?'t-rej':'t-done'}"><span class="d"></span>${p[4]}</span></td><td style="color:var(--mut)">${p[5]}</td><td class="num">${p[7]}</td><td class="num">${p[6]?'₹'+p[6].toLocaleString('en-IN'):'—'}</td></tr>`).join('')}</tbody></table>
+ <div class="pager"><span>Showing ${list.length} sample rows of ${isWA()?'8,420':'5,310'}</span><div class="r"><button class="btn sm">Previous</button><button class="btn sm">Next</button></div></div></div></div>`;
+}
+
+/* ---------- Pipeline ---------- */
+const stages=[['New lead','var(--dim)'],['Qualified','var(--teal)'],['Proposal sent','var(--amber)'],['Negotiation','#7A5AF8'],['Won','#25D366']];
+const deals=[[0,'Birthday cake x3',4500,'Sana Q.','ig','RM'],[0,'Reel enquiry, cold brew',1200,'Rohit Verma','ig','AP'],[0,'Weekend brunch group',6800,'Dev Patel','wa','RM'],[1,'Corporate gifting hampers',42000,'Infosys BLR','wa','VK'],[1,'Cafe takeover event',18000,'@foodie.mumbai','ig','NS'],[2,'Office catering Dec',24000,'Ananya Sharma','wa','RM'],[2,'Monthly coffee supply',36000,'Acme Labs','wa','VK'],[3,'Wedding dessert table',85000,'Iyer family','wa','AP'],[4,'Diwali sweets boxes',112400,'Bright Agency','wa','VK'],[4,'Team offsite lunch',15600,'Acme Labs','wa','RM']];
+function renderPipeline(){
+ $('#r-pipeline').innerHTML=PH('Pipeline','Deals created from chats. Drag cards between stages.',`<div class="seg"><button class="on">Sales</button><button>Catering</button></div><button class="btn pri" onclick="toast('New deal dialog would open')">${ic('plus','width:15px;height:15px')}New deal</button>`)+
+ `<div class="stats" style="grid-template-columns:repeat(4,1fr)">${[['Open pipeline','₹2,12,000'],['Won this month','₹1,28,000'],['Win rate','38%'],['Avg. days to close','6.4']].map(s=>`<div class="card"><div class="stat"><div class="l">${s[0]}</div><div class="v" style="font-size:22px">${s[1]}</div></div></div>`).join('')}</div>
+ <div class="kan">${stages.map((s,i)=>{const d=deals.filter(x=>x[0]===i);return `<div class="col" data-s="${i}"><div class="hd"><i style="background:${s[1]}"></i>${s[0]}<span>${d.length}</span></div><div class="sum">₹${d.reduce((a,b)=>a+b[2],0).toLocaleString('en-IN')}</div>${d.map(x=>`<div class="deal" draggable="true" data-n="${esc(x[1])}"><b>${x[1]}</b><div class="v">₹${x[2].toLocaleString('en-IN')}</div><div class="m">${x[4]==='wa'?'<i style="width:14px;height:14px;border-radius:4px;background:var(--wa);display:inline-block"></i>':'<i class="ig-grad" style="width:14px;height:14px;border-radius:4px;display:inline-block"></i>'}${x[3]}<div class="ava" style="background:#62929E">${x[5]}</div></div></div>`).join('')}</div>`}).join('')}</div>`;
+ let drag=null;$$('.deal').forEach(d=>{d.ondragstart=()=>{drag=d;d.style.opacity=.4};d.ondragend=()=>d.style.opacity=1});
+ $$('.col').forEach(c=>{c.ondragover=e=>e.preventDefault();c.ondrop=()=>{if(drag){c.appendChild(drag);toast('Moved to '+stages[c.dataset.s][0])}}});
+}
+
+/* ---------- Broadcasts / Bulk DMs ---------- */
+let bSeg=0,bTpl=0,bWhen=0;
+const waSegs=[['All opted-in contacts','Marketing consent captured',7960],['VIP customers','LTV > ₹5,000',612],['Lapsed 30 days','Ordered 2+ times, none in 30d',1240],['Bandra / Khar','Delivery zone tag',2180]];
+const igSegs=[['24h window open','Messaged you in the last 24 hours',386,1],['Click-to-Direct ad leads','Messaged from an ad, 7-day window',1120,1],['Comment-to-DM replies','Replied to an auto-DM today',214,1],['All followers','No open window, cannot be messaged',14200,0]];
+const waTpls=[['christmas_preorder','MARKETING',0.8631,'🎄 Hi {{1}}, pre-order our plum cake & hot chocolate kit by Dec 20 and get free delivery!','Pre-order now'],['winback_15off','MARKETING',0.8631,'We miss you, {{1}}! Here’s 15% off your next order with code BACK15 ☕','Order now'],['order_update','UTILITY',0.115,'Hi {{1}}, your order #{{2}} is out for delivery and will arrive by {{3}}.','Track order']];
+function renderBroadcasts(){
+ const r=$('#r-broadcasts');
+ if(isWA()){
+  const s=waSegs[bSeg],t=waTpls[bTpl],cost=s[2]*t[2],gst=cost*.18;
+  r.innerHTML=PH('Broadcasts','Bulk WhatsApp messages using Meta-approved templates.',`<button class="btn">Drafts (2)</button><button class="btn pri" onclick="toast('Broadcast scheduled for ${s[2].toLocaleString('en-IN')} contacts')">${ic('send','width:15px;height:15px')}${bWhen?'Schedule':'Send now'}</button>`)+
+  `<div class="banner info">${ic('alert')}<div><b>WhatsApp rules.</b> Business-initiated bulk messages must use an approved template. Marketing templates go only to contacts with marketing opt-in, and Meta may not deliver every marketing message to a user (frequency cap). Your number: quality <b>High</b>, messaging limit <b>10,000 unique users / 24h</b>.</div></div>
+  <div class="steps"><div class="stp done"><em>✓</em>Audience</div><div class="stp done"><em>✓</em>Template</div><div class="stp on"><em>3</em>Schedule</div><div class="stp"><em>4</em>Review &amp; send</div></div>
+  <div class="grid-main" style="grid-template-columns:1fr 1fr 320px"><div class="card"><div class="lbl">1 · Audience</div><div class="seglist">${waSegs.map((g,i)=>`<button class="opt ${i===bSeg?'on':''}" onclick="bSeg=${i};renderBroadcasts()"><span class="rad"></span><div><b>${g[0]}</b><span>${g[1]}</span></div><span class="n">${g[2].toLocaleString('en-IN')}</span></button>`).join('')}</div>
+   <div class="lbl">Exclude</div><div class="row"><div class="t"><b>Messaged in the last 48h</b><span>Avoid double-messaging</span></div><div class="r">${sw(1)}</div></div><div class="row"><div class="t"><b>Opted-out contacts</b><span>Always excluded (460)</span></div><div class="r">${sw(1)}</div></div></div>
+  <div class="card"><div class="lbl">2 · Template</div><div class="seglist">${waTpls.map((g,i)=>`<button class="opt ${i===bTpl?'on':''}" onclick="bTpl=${i};renderBroadcasts()"><span class="rad"></span><div><b class="mono" style="font-size:12px">${g[0]}</b><span><span class="cat ${g[1]==='UTILITY'?'c-utl':'c-mkt'}">${g[1]}</span> · en · Approved</span></div><span class="n">₹${g[2]}</span></button>`).join('')}</div>
+   <div class="lbl">Variables</div><input class="inp" value="{{1}} = contact.first_name">
+   <div class="lbl">3 · When</div><div class="seglist">${['Send now','Schedule: Sat 20 Dec, 10:00 am IST','Smart send: each contact’s usual active hour'].map((w,i)=>`<button class="opt ${i===bWhen?'on':''}" onclick="bWhen=${i};renderBroadcasts()"><span class="rad"></span><div><b>${w}</b></div></button>`).join('')}</div>
+   <div class="row" style="margin-top:6px"><div class="t"><b>Throttle sending</b><span>Spread over 30 min to protect quality rating</span></div><div class="r">${sw(1)}</div></div></div>
+  <div><div class="phone"><div class="scr wa-scr"><div class="ph-h"><div class="ava" style="background:#A5BF13;color:#161617">UR</div>Urban Roots Café ✓</div><div class="ph-b"><div class="wa-b"><div class="hdr"></div>${t[3].replace('{{1}}','Ananya').replace('{{2}}','4821').replace('{{3}}','1:15 pm')}<small>10:00</small></div><div class="wa-btn">↗ ${t[4]}</div><div class="wa-btn">Stop promotions</div></div></div></div>
+   <div class="card" style="margin-top:14px"><div class="lbl">4 · Cost estimate</div><div class="cost"><div><span>Recipients</span><span class="mono">${s[2].toLocaleString('en-IN')}</span></div><div><span>${t[1][0]+t[1].slice(1).toLowerCase()} rate (India)</span><span class="mono">₹${t[2]}</span></div><div><span>Meta charges</span><span class="mono">${rupee(cost)}</span></div><div><span>GST 18%</span><span class="mono">${rupee(gst)}</span></div><div class="tot"><span>Total (max)</span><span class="mono">${rupee(cost+gst)}</span></div></div><div style="color:var(--mut);font-size:11px;margin-top:8px">Charged per delivered message. Wallet: ₹18,420.50 ${cost+gst<18420?'<b style="color:#1E9E5A">· sufficient</b>':'<b style="color:var(--red)">· top-up needed</b>'}</div></div></div></div>`+bulkHistory();
+ }else{
+  const s=igSegs[bSeg]&&igSegs[bSeg][3]?igSegs[bSeg]:igSegs[0];if(!igSegs[bSeg]||!igSegs[bSeg][3])bSeg=0;
+  r.innerHTML=PH('Bulk DMs','Send one Instagram DM to many people who have an open messaging window.',`<button class="btn">Drafts (1)</button><button class="btn pri" onclick="toast('Sending to ${s[2].toLocaleString('en-IN')} people with open windows')">${ic('send','width:15px;height:15px')}Send to ${s[2].toLocaleString('en-IN')}</button>`)+
+  `<div class="banner ig">${ic('alert')}<div><b>Instagram is not like WhatsApp: there are no paid templates and no cold broadcasts.</b><ul><li>You can only DM people who messaged you in the <b>last 24 hours</b> (up to <b>7 days</b> if they came from a Click-to-Direct ad).</li><li>The <b>HUMAN_AGENT</b> tag gives an agent 7 days to reply by hand, but it can't be used for promotions or automation.</li><li>Messages are free. ConvoHub spreads sends under Meta's API rate limits and stops before any window closes.</li></ul><div style="margin-top:6px">To reach more people, open windows first: run a <a href="#autoreply" style="color:var(--ig);font-weight:700">Comment-to-DM</a> on a reel, or a Click-to-Direct ad.</div></div></div>
+  <div class="grid-main" style="grid-template-columns:1fr 1fr 320px"><div class="card"><div class="lbl">1 · Who can receive it</div><div class="seglist">${igSegs.map((g,i)=>`<button class="opt ${g[3]?'':'dis'} ${i===bSeg?'on':''}" ${g[3]?`onclick="bSeg=${i};renderBroadcasts()"`:`onclick="toast('Outside the messaging window: Instagram does not allow this')"`}><span class="rad"></span><div><b>${g[0]}</b><span>${g[1]}</span></div><span class="n">${g[2].toLocaleString('en-IN')}</span></button>`).join('')}</div>
+   <div class="lbl">Window health</div><div class="meter"><div class="t"><span>Closing in under 2h</span><span>94 people</span></div><div class="bar"><i style="width:24%;background:var(--amber)"></i></div></div><div class="meter"><div class="t"><span>2–12h left</span><span>171</span></div><div class="bar"><i style="width:44%"></i></div></div><div class="meter"><div class="t"><span>12–24h left</span><span>121</span></div><div class="bar"><i style="width:32%;background:var(--teal)"></i></div></div></div>
+  <div class="card"><div class="lbl">2 · Message</div><textarea class="inp">Hey {{first_name}} 👋 Thanks for stopping by! Our December menu just dropped: hot chocolate, plum cake & more. Want the menu?</textarea>
+   <div class="lbl">Quick replies (max 13)</div><div class="tags"><span>📋 Send menu</span><span>🛵 Order now</span><span>📍 Directions</span><span style="border:1px dashed var(--line2);background:none">+ Add</span></div>
+   <div class="lbl">Attach</div><div class="seglist"><button class="opt on"><span class="rad"></span><div><b>Product carousel</b><span>Up to 10 cards with image, title and buttons</span></div></button><button class="opt"><span class="rad"></span><div><b>Image or reel share</b></div></button></div>
+   <div class="lbl">Send</div><div class="row"><div class="t"><b>Most-urgent windows first</b><span>Sends to people whose window closes soonest first</span></div><div class="r">${sw(1)}</div></div><div class="row"><div class="t"><b>Skip anyone messaged today</b></div><div class="r">${sw(1)}</div></div></div>
+  <div><div class="phone"><div class="scr ig-scr"><div class="ph-h"><div class="ava ig-grad">UR</div>urbanroots.cafe</div><div class="ph-b"><div class="ig-b me">Hey Rohit 👋 Thanks for stopping by! Our December menu just dropped: hot chocolate, plum cake & more. Want the menu?</div><div class="ig-card" style="align-self:flex-end"><div class="im"></div><div class="c"><b>Winter menu</b><br>Hot chocolate from ₹180</div><div class="bt">View menu</div></div><div class="ig-qr"><span>📋 Send menu</span><span>🛵 Order now</span></div></div></div></div>
+   <div class="card" style="margin-top:14px"><div class="lbl">Summary</div><div class="cost"><div><span>Eligible recipients</span><span class="mono">${s[2].toLocaleString('en-IN')}</span></div><div><span>Meta charges</span><span class="mono">₹0.00</span></div><div><span>Estimated send time</span><span class="mono">~${Math.max(1,Math.ceil(s[2]/300))} min</span></div><div class="tot"><span>Cost</span><span class="mono">Free</span></div></div></div></div></div>`+bulkHistory();
+ }
+}
+function bulkHistory(){const d=rows.filter(r=>r[1]===(isWA()?'WA':'IG'));return `<div class="card"><div class="ch"><div><h3>Recent ${isWA()?'broadcasts':'bulk DMs'}</h3><div class="sub">Delivery, read and click-through</div></div></div><table><thead><tr><th>Name</th><th>Status</th><th>Recipients</th><th>Delivered</th><th>Read</th><th>CTR</th><th>Revenue</th></tr></thead><tbody>${d.map(r=>`<tr><td><b style="font-weight:600">${r[0]}</b></td><td><span class="tag ${stCls[r[2]]}"><span class="d"></span>${r[2]}</span></td><td class="num">${r[3].toLocaleString('en-IN')}</td><td class="num">${r[4]?(Math.min(99.4,r[4]+5)).toFixed(1)+'%':'—'}</td><td class="num">${r[4]?r[4]+'%':'—'}</td><td class="num">${r[5]?r[5]+'%':'—'}</td><td class="num">${r[6]}</td></tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- Auto-replies ---------- */
+function renderAutoreply(){
+ const r=$('#r-autoreply');
+ const hoursRow=(d,a,b)=>`<span>${d}</span>${Array.from({length:24},(_,h)=>`<i class="${h>=a&&h<b?'on':''}"></i>`).join('')}`;
+ const ai=`<div class="card"><div class="ch"><div><h3>${ic('spark','width:15px;height:15px;color:var(--teal)')}AI fallback</h3><div class="sub">When no rule matches, the AI agent answers</div></div><div class="r">${sw(1)}</div></div>
+   <div class="lbl">Confidence to answer alone</div><input type="range" class="slider" min="50" max="95" value="75" oninput="this.nextElementSibling.textContent=this.value+'%'"><div style="color:var(--mut);font-size:11.5px">75%</div>
+   <div class="row"><div class="t"><b>Hand off to a human below threshold</b><span>Assign round-robin to online agents</span></div><div class="r">${sw(1)}</div></div>
+   <div class="row"><div class="t"><b>Never answer about</b><span>Refunds, allergies, complaints</span></div><div class="r"><button class="btn sm">Edit</button></div></div></div>`;
+ if(isWA()){
+  const kw=[['menu, card, food','Contains','Send menu PDF + catalogue',1842],['hours, open, timing','Contains','Business hours text',904],['order, status, where','Contains','Flow: Order status lookup',611],['STOP, unsubscribe','Exact','Opt out of marketing',37],['franchise','Contains','Assign to Vivek K.',12]];
+  r.innerHTML=PH('Auto-replies','Instant WhatsApp answers: welcome, away, keywords and AI.',`<button class="btn" onclick="toast('Test console would open')">Test a message</button><button class="btn pri" onclick="toast('New rule dialog would open')">${ic('plus','width:15px;height:15px')}New rule</button>`)+
+  `<div class="banner info">${ic('clock')}<div>Auto-replies to a customer's message are <b>free service conversations</b> and can use free-form text for 24 hours. Outside that window, only approved templates can be sent.</div></div>
+  <div class="grid-2e"><div class="card"><div class="ch"><div><h3>Always-on messages</h3></div></div>
+   <div class="row">${icoBox('msg','var(--brand)')}<div class="t"><b>Welcome message</b><span>First message from a new contact · "Hi! 👋 Welcome to Urban Roots…"</span></div><div class="r">${sw(1)}</div></div>
+   <div class="row">${icoBox('clock','var(--amber)')}<div class="t"><b>Away message</b><span>Outside business hours · "We're closed, back at 8 am"</span></div><div class="r">${sw(1)}</div></div>
+   <div class="row">${icoBox('users','var(--teal)')}<div class="t"><b>All agents busy</b><span>No reply in 5 min · "Thanks, someone will be with you shortly"</span></div><div class="r">${sw(0)}</div></div>
+   <div class="row">${icoBox('tpl','#7A5AF8')}<div class="t"><b>Menu buttons on first message</b><span>Interactive list: Menu · Order · Hours · Talk to us</span></div><div class="r">${sw(1)}</div></div></div>
+  <div class="card"><div class="ch"><div><h3>Business hours</h3><div class="sub">Asia/Kolkata · away message outside these</div></div><div class="r"><button class="btn sm">Edit</button></div></div><div class="hours">${hoursRow('Mon',8,23)}${hoursRow('Tue',8,23)}${hoursRow('Wed',8,23)}${hoursRow('Thu',8,23)}${hoursRow('Fri',8,24)}${hoursRow('Sat',9,24)}${hoursRow('Sun',9,22)}<span></span>${Array.from({length:24},(_,h)=>`<span style="text-align:center">${h%6?'':h}</span>`).join('')}</div>
+   <div class="row" style="margin-top:10px"><div class="t"><b>Holiday override</b><span>25 Dec: 10 am–6 pm</span></div><div class="r">${sw(1)}</div></div></div></div>
+  <div class="grid-main"><div class="card"><div class="ch"><div><h3>Keyword rules</h3><div class="sub">Checked top to bottom. The first match wins.</div></div></div><table><thead><tr><th>Keywords</th><th>Match</th><th>Action</th><th>Hits (30d)</th><th>On</th></tr></thead><tbody>${kw.map(k=>`<tr><td><span class="mono" style="font-size:12px">${k[0]}</span></td><td style="color:var(--mut)">${k[1]}</td><td>${k[2]}</td><td class="num">${k[3].toLocaleString('en-IN')}</td><td>${sw(1)}</td></tr>`).join('')}</tbody></table></div>${ai}</div>`;
+ }else{
+  const ctd=[['Winter menu reel','MENU, price, 😍',3420,812,'linear-gradient(135deg,#F58529,#DD2A7B)'],['Cold brew launch post','BREW, vegan',1210,301,'linear-gradient(135deg,#62929E,#A5BF13)'],['Giveaway reel','WIN, ✋',7730,2914,'linear-gradient(135deg,#8134AF,#E1306C)']];
+  r.innerHTML=PH('Auto-replies','Instagram automations: comment-to-DM, story replies, ice breakers and keywords.',`<button class="btn" onclick="toast('Test console would open')">Test a message</button><button class="btn pri" onclick="toast('New automation dialog would open')">${ic('plus','width:15px;height:15px')}New automation</button>`)+
+  `<div class="banner ig">${ic('alert')}<div><b>Meta limits on Instagram.</b> Comment-to-DM sends <b>one private reply per comment</b>, within <b>7 days</b> of the comment (only during the broadcast for Live comments), capped at <b>750 per hour</b> on posts and reels. You can only keep chatting once the person replies, and then within 24 hours.</div></div>
+  <div class="card" style="margin-bottom:14px"><div class="ch"><div><h3>Comment-to-DM</h3><div class="sub">Someone comments a keyword, gets a DM, and their 24h window opens</div></div><div class="r"><button class="btn sm pri">${ic('plus','width:13px;height:13px')}Add post</button></div></div>
+   <table><thead><tr><th>Post / reel</th><th>Trigger keywords</th><th>Public reply</th><th>DM sent</th><th>Comments</th><th>DMs</th><th>Reply rate</th><th>On</th></tr></thead><tbody>${ctd.map(c=>`<tr><td><span style="display:flex;align-items:center;gap:10px"><span class="post" style="background:${c[4]}"></span><b style="font-weight:600">${c[0]}</b></span></td><td class="mono" style="font-size:12px">${c[1]}</td><td style="color:var(--mut)">"Sent you a DM 📩" (3 variations)</td><td>Menu carousel + quick replies</td><td class="num">${c[2].toLocaleString('en-IN')}</td><td class="num">${c[3].toLocaleString('en-IN')}</td><td class="num">${(c[3]/c[2]*100*1.6).toFixed(0)}%</td><td>${sw(1)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="grid-2e"><div class="card"><div class="ch"><div><h3>Stories &amp; DMs</h3></div></div>
+   <div class="row">${icoBox('msg','var(--ig)')}<div class="t"><b>Story reply auto-DM</b><span>Reply to anyone who reacts to or replies to a story</span></div><div class="r">${sw(1)}</div></div>
+   <div class="row">${icoBox('tag','#8134AF')}<div class="t"><b>Story mention thank-you</b><span>"Thanks for the shout-out! Here's 10% off 🎁"</span></div><div class="r">${sw(1)}</div></div>
+   <div class="row">${icoBox('zap','var(--brand)')}<div class="t"><b>Keyword DM rules</b><span>MENU, HOURS, ORDER (3 rules, same engine as WhatsApp)</span></div><div class="r">${sw(1)}</div></div>
+   <div class="row">${icoBox('send','var(--teal)')}<div class="t"><b>Click-to-Direct ad welcome</b><span>Greeting with quick replies for ad traffic (7-day window)</span></div><div class="r">${sw(1)}</div></div>
+   <div class="row">${icoBox('clock','var(--amber)')}<div class="t"><b>Away message</b><span>Uses the same business hours as WhatsApp</span></div><div class="r">${sw(0)}</div></div></div>
+  <div class="card"><div class="ch"><div><h3>Ice breakers</h3><div class="sub">Up to 4 FAQ buttons shown when someone opens a new chat</div></div><div class="r">${sw(1)}</div></div>${['📋 What’s on the menu?','🛵 Do you deliver to my area?','🎂 Can I order a custom cake?','📍 Where are you located?'].map((q,i)=>`<div class="row"><span class="mono" style="color:var(--dim);font-size:11px">${i+1}</span><div class="t"><b>${q}</b><span>${['Send menu carousel','Ask for pincode, then check zone','Start "Cake order" flow','Send map link + hours'][i]}</span></div><div class="r"><button class="btn sm">Edit</button></div></div>`).join('')}</div></div>`+ai;
+ }
+}
+
+/* ---------- Flows ---------- */
+function renderFlows(){
+ const fl=isWA()?[['Order status lookup','Keyword: order, status',611,1],['Cake order (WhatsApp Form)','Button: Custom cake',142,1],['Feedback after delivery','Event: order delivered',4400,1],['Win-back 30 days','Segment: Lapsed 30d',0,0]]:[['Reel comment → menu','Comment: MENU on reel',812,1],['Story mention thank-you','Story mention',214,1],['Giveaway entry','Comment: WIN',2914,1],['CTD ad qualifier','Click-to-Direct ad',380,0]];
+ const N=isWA()?[['Trigger','zap','var(--brand)','Keyword <b>order</b>, <b>status</b>',30,40],['Ask order no.','msg','var(--teal)','"Please share your order number"<br><span class="pill2">Wait for reply · 10 min</span>',300,40],['Lookup order','plug','#7A5AF8','<b>POS API</b> GET /orders/{{reply}}',570,40],['Found?','flow','var(--amber)','<span class="pill2">Yes</span><span class="pill2">No</span>',570,250],['Send status','send','#25D366','Template <b>order_update</b> with ETA',300,250],['Hand off','users','var(--ig)','Assign to <b>Support</b> team, tag <b>delivery-issue</b>',300,420]]
+ :[['Trigger','zap','var(--brand)','Comment on <b>Winter menu reel</b> contains <b>MENU</b>',30,40],['Public reply','msg','var(--teal)','"Sent you a DM 📩" <span class="pill2">3 variations</span>',300,40],['Private reply DM','send','var(--ig)','Menu carousel + <span class="pill2">Order now</span><span class="pill2">Hours</span>',570,40],['Replied?','flow','var(--amber)','<span class="pill2">Yes · window open</span><span class="pill2">No</span>',570,250],['AI agent','spark','#7A5AF8','Answer questions for 24h, collect order details',300,250],['Create deal','pipe','#25D366','Pipeline <b>Sales</b> → New lead',300,420]];
+ const W=[[0,1],[1,2],[2,3],[3,4],[4,5]];
+ $('#r-flows').innerHTML=PH('Flows',`Visual automations for ${chName()}.`,`<button class="btn">Templates</button><button class="btn pri" onclick="toast('Flow published')">${ic('check','width:15px;height:15px')}Publish</button>`)+
+ `<div class="flowwrap"><div class="card" style="padding:12px">${fl.map((f,i)=>`<button class="opt ${i?'':'on'}" style="margin-bottom:7px"><div><b>${f[0]}</b><span>${f[1]}</span><span style="display:block;margin-top:3px">${f[3]?'<span class="tag t-live" style="padding:1px 7px"><span class="d"></span>Live</span>':'<span class="tag t-done" style="padding:1px 7px"><span class="d"></span>Draft</span>'} · ${f[2].toLocaleString('en-IN')} runs</span></div></button>`).join('')}<button class="btn sm" style="width:100%;justify-content:center">${ic('plus','width:13px;height:13px')}New flow</button></div>
+ <div class="canvas" id="canvas"><svg class="wires" id="wires"></svg>${N.map((n,i)=>`<div class="node" data-i="${i}" style="left:${n[4]}px;top:${n[5]}px"><div class="nh"><i style="color:${n[2]};background:color-mix(in srgb,${n[2]} 16%,transparent)">${ic(n[1])}</i>${n[0]}</div><div class="nb">${n[3]}</div></div>`).join('')}<div class="ctool"><button class="btn sm">−</button><button class="btn sm">100%</button><button class="btn sm">+</button></div></div></div>`;
+ const cv=$('#canvas'),wires=()=>{const nodes=$$('#canvas .node');$('#wires').innerHTML=W.map(([a,b])=>{const A=nodes[a],B=nodes[b];const ax=A.offsetLeft+A.offsetWidth,ay=A.offsetTop+A.offsetHeight/2,bx=B.offsetLeft,by=B.offsetTop+B.offsetHeight/2;let d;if(bx>ax-10)d=`M${ax},${ay} C${ax+50},${ay} ${bx-50},${by} ${bx},${by}`;else{const ax2=A.offsetLeft+A.offsetWidth/2,ay2=A.offsetTop+A.offsetHeight,bx2=B.offsetLeft+B.offsetWidth/2,by2=B.offsetTop;d=by2>ay2?`M${ax2},${ay2} C${ax2},${ay2+60} ${bx2},${by2-60} ${bx2},${by2}`:`M${A.offsetLeft},${ay} C${A.offsetLeft-60},${ay} ${B.offsetLeft+B.offsetWidth+60},${by} ${B.offsetLeft+B.offsetWidth},${by}`}return `<path d="${d}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`}).join('')};
+ wires();$$('#canvas .node').forEach(n=>{n.onpointerdown=e=>{const sx=e.clientX-n.offsetLeft,sy=e.clientY-n.offsetTop;n.setPointerCapture(e.pointerId);n.onpointermove=m=>{n.style.left=Math.max(0,Math.min(cv.clientWidth-n.offsetWidth,m.clientX-sx))+'px';n.style.top=Math.max(0,Math.min(cv.clientHeight-n.offsetHeight,m.clientY-sy))+'px';wires()};n.onpointerup=()=>n.onpointermove=null}});
+}
+
+/* ---------- Templates / Saved replies ---------- */
+function renderTemplates(){
+ if(isWA()){
+  const T=[['christmas_preorder','MARKETING','Approved','🎄 Hi {{1}}, pre-order our plum cake & hot chocolate kit by Dec 20…','Pre-order now','High'],['order_update','UTILITY','Approved','Hi {{1}}, your order #{{2}} is out for delivery and will arrive by {{3}}.','Track order','High'],['login_otp','AUTHENTICATION','Approved','{{1}} is your verification code. For your security, do not share this code.','Copy code','—'],['diwali_offer_v2','UTILITY','Rejected','Flat 25% off all sweet boxes this Diwali! Use code DIWALI25…','Shop now','—'],['winback_15off','MARKETING','Approved','We miss you, {{1}}! Here’s 15% off your next order with code BACK15 ☕','Order now','Medium'],['table_booking','UTILITY','Pending','Your table for {{1}} on {{2}} at {{3}} is confirmed. Reply C to cancel.','Manage booking','—']];
+  const cc={MARKETING:'c-mkt',UTILITY:'c-utl',AUTHENTICATION:'c-auth'},sc={Approved:'t-live',Rejected:'t-rej',Pending:'t-paused'},rate={MARKETING:'₹0.8631',UTILITY:'₹0.115',AUTHENTICATION:'₹0.115'};
+  $('#r-templates').innerHTML=PH('Templates','Meta-approved message templates for business-initiated WhatsApp messages.',`<button class="btn" onclick="toast('Synced 6 templates from Meta')">Sync from Meta</button><button class="btn pri" onclick="toast('Template builder would open')">${ic('plus','width:15px;height:15px')}New template</button>`)+
+  `<div class="tbar"><div class="chips"><button class="chip on">All 6</button><button class="chip">Marketing</button><button class="chip">Utility</button><button class="chip">Authentication</button><button class="chip">Rejected</button></div></div><div class="tpl">${T.map(t=>`<div class="tcard"><div style="display:flex;align-items:center;gap:8px"><b class="mono" style="font-size:12.5px">${t[0]}</b><span class="tag ${sc[t[2]]}" style="margin-left:auto"><span class="d"></span>${t[2]}</span></div><div class="pv">${t[3]}<div style="margin-top:8px;color:#53BDEB;font-weight:600;text-align:center;border-top:1px solid var(--line);padding-top:6px">↗ ${t[4]}</div></div><div class="ft"><span class="cat ${cc[t[1]]}">${t[1]}</span>en · quality ${t[5]}<span class="r mono">${rate[t[1]]}/msg</span></div>${t[2]==='Rejected'?`<div class="banner warn" style="margin:0;padding:8px 10px;font-size:11.5px">${ic('alert')}<div>Promotional wording in a UTILITY template. Re-submit as MARKETING.</div></div>`:''}</div>`).join('')}</div>`;
+ }else{
+  const T=[['Menu carousel','Generic template','3 cards · image, title, price, "Order" button'],['Opening hours','Saved reply','"We’re open 8 am–11 pm every day ☕" + Directions button'],['Order quick replies','Quick replies','"What would you like?" · Coffee · Food · Cakes · Talk to us'],['Giveaway confirmation','Saved reply','"You’re in! 🎉 Winners announced Sunday on our story."'],['Custom cake form','Button template','"Tell us about your cake" + Start button → Flow'],['Review request','Saved reply','"Loved your order? Tag us in your story for 10% off next time ✨"']];
+  $('#r-templates').innerHTML=PH('Saved replies','Reusable Instagram messages. No Meta approval needed, sent only inside an open window.',`<button class="btn pri" onclick="toast('New saved reply')">${ic('plus','width:15px;height:15px')}New saved reply</button>`)+
+  `<div class="banner ig">${ic('alert')}<div>Instagram has <b>no template approval and no per-message fees</b>. These are shortcuts for agents and automations: generic templates (carousels up to 10 cards), button templates, quick replies (up to 13) and plain text.</div></div><div class="tpl">${T.map(t=>`<div class="tcard"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12.8px">${t[0]}</b><span class="cat c-ig" style="margin-left:auto">${t[1]}</span></div><div class="pv">${t[2]}</div><div class="ft">Used ${Math.floor(Math.random()*900+40)} times · type <span class="mono">/${t[0].toLowerCase().split(' ')[0]}</span><span class="r">Free</span></div></div>`).join('')}</div>`;
+ }
+}
+
+/* ---------- Channels ---------- */
+function renderChannels(){
+ $('#r-channels').innerHTML=PH('Channels','Connected WhatsApp numbers and Instagram accounts.',`<button class="btn pri" onclick="toast('Meta Embedded Signup would open')">${ic('plus','width:15px;height:15px')}Connect channel</button>`)+
+ `<div class="grid3"><div class="card chcard" style="${isWA()?'border-color:var(--wa)':''}"><div class="top2"><div class="big" style="background:var(--wa)">W</div><div><b style="font-size:14px">Urban Roots Café ✓</b><div style="color:var(--mut);font-size:11.5px" class="mono">+91 22 4xxx x210</div></div><span class="tag t-live" style="margin-left:auto"><span class="d"></span>Connected</span></div>
+  ${[['Quality rating','<b style="color:#1E9E5A">High</b>'],['Messaging limit','10,000 users / 24h'],['Display name','Approved'],['Official Business Account','Verified ✓'],['Cloud API','Graph v25.0 · webhooks healthy'],['Payment method','ConvoHub wallet (prepaid)']].map(k=>`<div class="kv"><span>${k[0]}</span><span>${k[1]}</span></div>`).join('')}<div style="display:flex;gap:6px;margin-top:4px"><button class="btn sm">Profile</button><button class="btn sm">Test message</button></div></div>
+ <div class="card chcard" style="${isWA()?'':'border-color:var(--ig)'}"><div class="top2"><div class="big ig-grad">IG</div><div><b style="font-size:14px">@urbanroots.cafe</b><div style="color:var(--mut);font-size:11.5px">Business account · 14.2k followers</div></div><span class="tag t-live" style="margin-left:auto"><span class="d"></span>Connected</span></div>
+  ${[['Login','Instagram Login (no FB Page needed)'],['Permissions','messages, comments, insights'],['Message requests','Auto-accepted'],['Webhooks','messages, comments, mentions'],['Human agent tag','Enabled (7-day manual replies)'],['Cost','Free (no per-message fee)']].map(k=>`<div class="kv"><span>${k[0]}</span><span>${k[1]}</span></div>`).join('')}<div style="display:flex;gap:6px;margin-top:4px"><button class="btn sm">Permissions</button><button class="btn sm">Reconnect</button></div></div>
+ <div class="card chcard" style="border-style:dashed"><div class="top2"><div class="big" style="background:#0866FF">M</div><div><b style="font-size:14px">Messenger</b><div style="color:var(--mut);font-size:11.5px">Facebook Page inbox</div></div><span class="tag t-done" style="margin-left:auto"><span class="d"></span>Not connected</span></div><p style="color:var(--mut);font-size:12px;line-height:1.5">Bring Facebook Page messages into the same inbox, with the same auto-replies and AI agent.</p><button class="btn sm pri" style="align-self:flex-start;margin-top:auto">Connect</button></div></div>
+ <div class="card"><div class="ch"><div><h3>Webhook &amp; API health (24h)</h3></div></div><div class="grid3" style="margin:0">${[['Webhook deliveries','48,210','99.98% OK'],['Median webhook latency','182 ms','p95 610 ms'],['Send API errors','14','131047 window closed ×9']].map(s=>`<div><div style="color:var(--mut);font-size:11.5px;font-weight:600">${s[0]}</div><div style="font-size:22px;font-weight:700;margin:6px 0 2px">${s[1]}</div><div style="color:var(--dim);font-size:11px">${s[2]}</div></div>`).join('')}</div></div>`;
+}
+
+/* ---------- Team ---------- */
+function renderTeam(){
+ const M=[['Vivek K.','#62929E','Owner','All channels','Online',0],['Riya M.','#7A5AF8','Admin','WhatsApp, Instagram','Online',41],['Arjun P.','#E8B931','Agent','WhatsApp','Online',28],['Neha S.','#E1306C','Agent','Instagram','Away',17],['Finance (CA)','#3F7482','Viewer','Wallet only','Offline',0]];
+ const P=[['View inbox & reports',1,1,1,1],['Reply to chats',1,1,1,0],['Send broadcasts / bulk DMs',1,1,0,0],['Edit auto-replies & flows',1,1,0,0],['Manage team & roles',1,1,0,0],['Top up wallet',1,0,0,0],['Connect channels',1,0,0,0]];
+ $('#r-team').innerHTML=PH('Team','Members, roles and what each role can do.',`<button class="btn pri" onclick="toast('Invite sent (valid 7 days)')">${ic('plus','width:15px;height:15px')}Invite member</button>`)+
+ `<div class="grid-main" style="grid-template-columns:1.3fr 1fr"><div class="card"><table><thead><tr><th>Member</th><th>Role</th><th>Channels</th><th>Status</th><th>Open chats</th></tr></thead><tbody>${M.map(m=>`<tr><td><span style="display:flex;align-items:center;gap:9px">${AV(m[0],m[1],'width:28px;height:28px;font-size:10px')}<b style="font-weight:600">${m[0]}</b></span></td><td><span class="cat ${m[2]==='Owner'?'c-mkt':m[2]==='Admin'?'c-auth':m[2]==='Agent'?'c-utl':''}" style="${m[2]==='Viewer'?'background:var(--s3);color:var(--mut)':''}">${m[2]}</span></td><td style="color:var(--mut)">${m[3]}</td><td><span class="tag ${m[4]==='Online'?'t-live':m[4]==='Away'?'t-paused':'t-done'}"><span class="d"></span>${m[4]}</span></td><td class="num">${m[5]}</td></tr>`).join('')}</tbody></table>
+  <div class="lbl" style="margin-top:18px">Pending invites</div><div class="row"><div class="t"><b>kiran@urbanroots.cafe</b><span>Agent · expires in 6 days</span></div><div class="r"><button class="btn sm">Copy link</button><button class="btn sm">Revoke</button></div></div></div>
+ <div class="card"><div class="ch"><div><h3>Role permissions</h3></div></div><div class="perm"><div class="h">Action</div><div class="h">Owner</div><div class="h">Admin</div><div class="h">Agent</div><div class="h">Viewer</div>${P.map(p=>`<div>${p[0]}</div>${p.slice(1).map(v=>`<div class="${v?'yes':'no'}">${v?'✓':'—'}</div>`).join('')}`).join('')}</div></div></div>`;
+}
+
+/* ---------- Wallet ---------- */
+let topAmt=10000;
+function renderWallet(){
+ const tx=[['09 Dec','Broadcast · Weekend brunch combo','−₹5,421.04','WA'],['07 Dec','Top-up via Razorpay (UPI)','+₹10,000.00',''],['07 Dec','GST 18% on top-up','−₹1,525.42',''],['05 Dec','Utility messages (412)','−₹47.38','WA'],['03 Dec','Instagram DMs (2,914)','₹0.00','IG'],['01 Dec','Authentication OTPs (88)','−₹10.12','WA']];
+ const base=topAmt/1.18,gst=topAmt-base;
+ $('#r-wallet').innerHTML=PH('Wallet & billing','Prepaid balance for Meta message charges, with GST invoices.',`<button class="btn">Download invoices</button>`)+
+ `<div class="stats">${[['Balance','₹18,420.50','≈ 21,340 marketing msgs'],['Spent this month','₹44,760','WhatsApp only'],['Avg. daily burn','₹2,050','≈ 9 days left'],['Plan','Growth · ₹2,499/mo','Renews 1 Jan']].map(s=>`<div class="card"><div class="stat"><div class="l">${s[0]}</div><div class="v" style="font-size:21px">${s[1]}</div><span class="vs" style="margin:0">${s[2]}</span></div></div>`).join('')}</div>
+ <div class="grid-main" style="grid-template-columns:1fr 1fr 1fr"><div class="card"><div class="ch"><div><h3>Top up</h3><div class="sub">Razorpay: UPI, cards, netbanking</div></div></div><div class="topups">${[2000,5000,10000,25000].map(a=>`<button class="${a===topAmt?'on':''}" onclick="topAmt=${a};renderWallet()">₹${a.toLocaleString('en-IN')}</button>`).join('')}</div>
+  <div class="cost" style="margin-top:14px"><div><span>Credit to wallet</span><span class="mono">${rupee(base)}</span></div><div><span>GST 18% (CGST+SGST)</span><span class="mono">${rupee(gst)}</span></div><div class="tot"><span>You pay</span><span class="mono">${rupee(topAmt)}</span></div></div>
+  <div class="row" style="margin-top:8px"><div class="t"><b>Auto top-up</b><span>Add ₹5,000 when balance falls below ₹2,000</span></div><div class="r">${sw(0)}</div></div><button class="btn pri" style="width:100%;justify-content:center;margin-top:6px" onclick="toast('Razorpay checkout would open')">Pay ${rupee(topAmt)}</button></div>
+ <div class="card"><div class="ch"><div><h3>Rate card (India)</h3><div class="sub">Meta charges per delivered message, passed through at cost</div></div></div>${[['WhatsApp marketing','₹0.8631','c-mkt'],['WhatsApp utility','₹0.115','c-utl'],['WhatsApp authentication','₹0.115','c-auth'],['WhatsApp service (customer-initiated)','Free',''],['Utility inside 24h window','Free',''],['Instagram DMs (all)','Free','c-ig']].map(r=>`<div class="kv" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${r[0]}</span><b class="mono">${r[1]}</b></div>`).join('')}<div style="color:var(--dim);font-size:10.5px;margin-top:8px">Sample rates. Confirm against Meta's current India rate card.</div></div>
+ <div class="card"><div class="ch"><div><h3>Billing details</h3></div></div>${[['Legal name','Urban Roots Hospitality Pvt Ltd'],['GSTIN','27AAxxxxxxxx1Z5'],['Place of supply','Maharashtra (27)'],['Invoice series','CH/2026-27/0001…'],['Billing email','accounts@urbanroots.cafe']].map(k=>`<div class="kv"><span>${k[0]}</span><span>${k[1]}</span></div>`).join('')}<button class="btn sm" style="margin-top:10px">Edit</button></div></div>
+ <div class="card"><div class="ch"><div><h3>Transactions</h3></div></div><table><thead><tr><th>Date</th><th>Description</th><th>Channel</th><th style="text-align:right">Amount</th></tr></thead><tbody>${tx.map(t=>`<tr><td style="color:var(--mut)">${t[0]}</td><td>${t[1]}</td><td>${t[3]?chBadge(t[3].toLowerCase()):'—'}</td><td class="num" style="text-align:right;color:${t[2][0]==='+'?'#1E9E5A':'var(--tx)'}">${t[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- Agency ---------- */
+function renderAgency(){
+ const C=[['Urban Roots Café','#7A5AF8',92,'4,826','₹18,420','wa+ig',1],['Glow Skin Studio','#E1306C',78,'2,140','₹3,120','ig',2],['Patel Motors','#3F7482',85,'1,980','₹42,800','wa',0],['FitHub Gyms','#E8B931',54,'3,410','₹640','wa+ig',3],['Little Sprouts School','#25D366',88,'860','₹9,200','wa',0],['Spice Route Foods','#A5BF13',71,'1,320','₹5,480','wa',1]];
+ $('#r-agency').innerHTML=PH('Agency overview','Bright Agency · all client workspaces at a glance.',`<button class="btn">White-label settings</button><button class="btn pri" onclick="toast('New client workspace')">${ic('plus','width:15px;height:15px')}Add client</button>`)+
+ `<div class="stats">${[['Active clients','6 / 15','Scale plan'],['Conversations (30d)','14,536','↑ 9.2%'],['Client wallets total','₹79,660','2 below 7 days'],['Agency margin (30d)','₹38,400','on platform fees']].map(s=>`<div class="card"><div class="stat"><div class="l">${s[0]}</div><div class="v" style="font-size:22px">${s[1]}</div><span class="vs" style="margin:0">${s[2]}</span></div></div>`).join('')}</div>
+ <div class="card"><div class="ch"><div><h3>Client health</h3><div class="sub">Score from reply time, quality rating, wallet runway and campaign results</div></div></div><table><thead><tr><th>Client</th><th>Channels</th><th>Health</th><th>Conversations</th><th>Wallet</th><th>Alerts</th><th></th></tr></thead><tbody>${C.map(c=>`<tr><td><span style="display:flex;align-items:center;gap:9px"><div class="ava" style="background:${c[1]};width:28px;height:28px;font-size:10px">${c[0].split(' ').map(w=>w[0]).join('').slice(0,2)}</div><b style="font-weight:600">${c[0]}</b></span></td><td>${c[5].includes('wa')?'<span class="chn"><i style="background:var(--wa)">W</i></span> ':''}${c[5].includes('ig')?'<span class="chn"><i class="ig-grad">IG</i></span>':''}</td><td>${ring(c[2])}</td><td class="num">${c[3]}</td><td class="num" style="${parseInt(c[4].replace(/\D/g,''))<1000?'color:var(--red)':''}">${c[4]}</td><td>${c[6]?`<span class="tag t-paused"><span class="d"></span>${c[6]} open</span>`:'<span style="color:var(--dim)">—</span>'}</td><td><button class="btn sm" onclick="document.querySelector('[data-p=overview]').click()">Open</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- Settings ---------- */
+let sTab=0;
+function renderSettings(){
+ const tabs=['Workspace','Notifications','White-label','API & webhooks','Privacy (DPDP)'];
+ const body=[
+  ()=>`<div class="grid-2e"><div class="card"><div class="lbl">Workspace name</div><input class="inp" value="Urban Roots Café"><div class="lbl">Time zone</div><input class="inp" value="Asia/Kolkata (IST, UTC+5:30)"><div class="lbl">Default language</div><input class="inp" value="English, Hindi"><div class="lbl">Industry</div><input class="inp" value="Food & beverage"><button class="btn pri" style="margin-top:14px" onclick="toast('Saved')">Save changes</button></div><div class="card"><div class="lbl">Chat assignment</div><div class="row"><div class="t"><b>Round-robin to online agents</b></div><div class="r">${sw(1)}</div></div><div class="row"><div class="t"><b>Auto-resolve after 24h of silence</b></div><div class="r">${sw(1)}</div></div><div class="row"><div class="t"><b>Show customer's ${isWA()?'phone number':'Instagram handle'} to agents</b></div><div class="r">${sw(isWA()?0:1)}</div></div><div class="row"><div class="t"><b>CSAT survey after resolve</b></div><div class="r">${sw(1)}</div></div></div></div>`,
+  ()=>`<div class="card" style="max-width:720px">${[['New chat assigned to me','Push + email'],['Chat waiting over 15 min','Push'],['Template approved or rejected','Email'],['Wallet below ₹2,000','Email + WhatsApp'],['Daily summary at 9 am','Email'],['Quality rating drops','Email + WhatsApp']].map((n,i)=>`<div class="row"><div class="t"><b>${n[0]}</b><span>${n[1]}</span></div><div class="r">${sw(i!==4)}</div></div>`).join('')}</div>`,
+  ()=>`<div class="grid-2e"><div class="card"><div class="lbl">Brand name</div><input class="inp" value="Bright Engage"><div class="lbl">Custom domain</div><input class="inp" value="app.brightagency.in"><div style="color:#1E9E5A;font-size:11.5px;margin-top:6px">✓ CNAME verified · SSL active</div><div class="lbl">Brand colours</div><div style="display:flex;gap:8px">${['#A5BF13','#62929E','#161617','#F2F2F2'].map(c=>`<div class="swatch" style="background:${c}"></div>`).join('')}</div><div class="lbl">Logo</div><button class="btn sm">Upload SVG / PNG</button></div><div class="card"><div class="lbl">Client-facing</div><div class="row"><div class="t"><b>Hide "Powered by ConvoHub"</b></div><div class="r">${sw(1)}</div></div><div class="row"><div class="t"><b>Custom email sender</b><span>no-reply@brightagency.in</span></div><div class="r">${sw(1)}</div></div><div class="row"><div class="t"><b>Resell wallet with markup</b><span>+12% on Meta charges</span></div><div class="r">${sw(1)}</div></div></div></div>`,
+  ()=>`<div class="grid-2e"><div class="card"><div class="lbl">API keys</div>${[['Production','ch_live_••••••••4f2a','Created 12 Nov'],['Zapier','ch_live_••••••••9b10','Created 2 Dec']].map(k=>`<div class="row"><div class="t"><b>${k[0]}</b><span class="mono">${k[1]}</span></div><div class="r"><span style="color:var(--dim);font-size:11px">${k[2]}</span><button class="btn sm">Revoke</button></div></div>`).join('')}<button class="btn sm pri" style="margin-top:8px">Create key</button></div><div class="card"><div class="lbl">Outgoing webhooks</div>${[['message.received','https://pos.urbanroots.cafe/hooks/ch'],['deal.won','https://hooks.zapier.com/…/8812']].map(w=>`<div class="row"><div class="t"><b class="mono" style="font-size:12px">${w[0]}</b><span>${w[1]}</span></div><div class="r">${sw(1)}</div></div>`).join('')}</div></div>`,
+  ()=>`<div class="card" style="max-width:720px"><div class="row"><div class="t"><b>Record consent source for every contact</b><span>Required for marketing (DPDP Act 2023)</span></div><div class="r">${sw(1)}</div></div><div class="row"><div class="t"><b>Delete chat media after</b><span>90 days</span></div><div class="r"><button class="btn sm">Change</button></div></div><div class="row"><div class="t"><b>Data export requests</b><span>2 completed this year</span></div><div class="r"><button class="btn sm">View</button></div></div><div class="row"><div class="t"><b>Data stored in</b><span>AWS ap-south-1 (Mumbai)</span></div></div></div>`];
+ $('#r-settings').innerHTML=PH('Settings','Workspace preferences, white-label, API and privacy.')+`<div class="stabs">${tabs.map((t,i)=>`<button class="${i===sTab?'on':''}" onclick="sTab=${i};renderSettings()">${t}</button>`).join('')}</div>`+body[sTab]();
+}
+
+/* ---------- channel-aware overview + inbox ---------- */
+const statWA=[4826,386400,91.2,2.4],statIG=[1544,92800,68.4,4.1],labIG=['DM conversations','Revenue attributed','Reply rate (auto-DMs)','Avg. first reply'];
+const labWA=statDefs.map(s=>s.l);
+function applyOverview(){const v=isWA()?statWA:statIG,l=isWA()?labWA:labIG;statDefs.forEach((s,i)=>{s.v=v[i];s.l=l[i]});renderStats()}
+const igThread=[['day','Today'],['in','😍 MENU (commented on your reel)','12:02'],['ai','Hey Rohit! Here’s our winter menu 👇<div class="prod"><div class="im" style="background:linear-gradient(135deg,#F58529,#DD2A7B)"></div><div><b style="font-size:12px">Winter menu · 3 cards</b><div style="color:var(--mut);font-size:11px">Carousel · Order now · Hours</div></div></div>','12:02'],['in','Loved the reel! Is the cold brew vegan?','12:09'],['out','Yes! Our cold brew is 100% plant-based, and we use oat milk by default 🌱 Want me to reserve one for pickup?','12:11']];
+const waThread=thread.slice();
+function applyInbox(){
+ const first=convs.findIndex(c=>(c[2]==='W')===isWA());
+ $$('.conv').forEach((el,i)=>{el.style.display=((convs[i][2]==='W')===isWA())?'':'none';el.classList.toggle('on',i===first)});
+ thread.length=0;(isWA()?waThread:igThread).forEach(t=>thread.push(t));renderThread();
+ const c=convs[first];$('#thName').textContent=c[0];$('#thAva').textContent=c[0].split(' ').map(w=>w[0]).join('').slice(0,2);$('#thAva').style.background=c[1];
+ $('#thSub').textContent=isWA()?'WhatsApp · +91 9xxxx x1207':'Instagram DM · @'+c[0].toLowerCase().replace(/[^a-z]/g,'')+' · via reel comment';
+ $('#qr').innerHTML=isWA()?'<button>/menu</button><button>/hours</button><button>/order-status</button><button>/offer-dec</button><button>📎 Template</button>':'<button>/menu</button><button>/hours</button><button>/order-status</button><button>🎠 Carousel</button><button>❤️ React</button>';
+ $$('#qr button').forEach(b=>b.onclick=()=>{if(qrs[b.textContent])$('#cin').value=qrs[b.textContent];else toast(isWA()?'Template picker would open (shows per-message cost)':'Saved reply picker would open');$('#cin').focus()});
+ $('.window').innerHTML=ic('clock','width:12px;height:12px')+(isWA()?'Free-form replies allowed for 19h. After that, a paid template is required (utility ₹0.115).':'Instagram window open for 23h. After that, only a human agent can reply for 7 days (HUMAN_AGENT tag), and no automated or promotional messages.');
+ $('#inboxCt').textContent=isWA()?'12':'6';
+ const cp=$('.cpanel');cp.querySelector('h4').textContent=c[0];cp.querySelector('.big').textContent=$('#thAva').textContent;cp.querySelector('.big').style.background=c[1];cp.querySelector('.c').textContent=isWA()?'Bandra, Mumbai · Customer since Mar 2026':'@'+c[0].toLowerCase().replace(/[^a-z]/g,'')+' · Follower since Aug 2026';$('.thread .hd .tag').innerHTML='<span class="d"></span>'+(isWA()?'19h left':'23h left');
+}
+
+/* ---------- router + toggle ---------- */
+const R2={contacts:renderContacts,pipeline:renderPipeline,broadcasts:renderBroadcasts,autoreply:renderAutoreply,flows:renderFlows,templates:renderTemplates,channels:renderChannels,team:renderTeam,wallet:renderWallet,agency:renderAgency,settings:renderSettings};
+const TT={overview:'Overview',inbox:'Inbox',contacts:'Contacts',pipeline:'Pipeline',broadcasts:'Broadcasts',autoreply:'Auto-replies',flows:'Flows',templates:'Templates',ai:'AI Agent',channels:'Channels',team:'Team',wallet:'Wallet & billing',agency:'Agency overview',settings:'Settings'};
+let CUR='overview';
+go=function(p){if(!TT[p])p='overview';CUR=p;$$('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+ let t=TT[p];if(p==='broadcasts'&&!isWA())t='Bulk DMs';if(p==='templates'&&!isWA())t='Saved replies';$('#crumb').textContent=t+' · '+chName();
+ if(R2[p])R2[p]();if(p==='overview'){countUp();drawChart()}window.scrollTo(0,0);if(location.hash!=='#'+p)history.replaceState(null,'','#'+p)};
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+function setCh(c){CH=c;bSeg=0;$$('.chseg button').forEach(b=>b.classList.toggle('on',b.dataset.ch===c));document.body.dataset.ch=c;$('#navBulk').textContent=isWA()?'Broadcasts':'Bulk DMs';$('#navTpl').textContent=isWA()?'Templates':'Saved replies';applyOverview();applyInbox();go(CUR);}
+$$('.chseg button').forEach(b=>b.onclick=()=>{setCh(b.dataset.ch);toast('Showing '+chName()+' view')});
+cmds.splice(0,cmds.length,...Object.keys(TT).map(k=>['Navigate','Go to '+TT[k],'home',()=>go(k),'']),['Actions','Switch to WhatsApp','msg',()=>setCh('wa'),'W'],['Actions','Switch to Instagram','msg',()=>setCh('ig'),'I'],['Actions','Ask ConvoHub AI','spark',()=>openAgent(),'A'],['Actions','Toggle light / dark theme','sun',()=>tb.click(),'T']);
+
+const U=new URLSearchParams(location.search);setCh(U.get('c')==='ig'?'ig':'wa');go(U.get('p')||location.hash.slice(1)||'overview');
+
+/* ===== v3: Sprint A + B (built) and Sprint C (proposed) ===== */
+const NEW=t=>`<span class="tag t-sched" style="margin-left:8px;vertical-align:middle"><span class="d"></span>${t}</span>`;
+const SHIPPED=NEW('New'),PROPOSED='<span class="tag t-paused" style="margin-left:8px;vertical-align:middle"><span class="d"></span>Proposed · Sprint C</span>';
+const intC={HOT:'var(--red)',HIGH:'var(--amber)',MEDIUM:'var(--teal)',LOW:'var(--dim)'};
+const intChip=v=>v?`<span class="tag" style="color:${intC[v]};background:color-mix(in srgb,${intC[v]} 14%,transparent)">${v==='HOT'?'🔥 ':''}${v[0]+v.slice(1).toLowerCase()}</span>`:'<span style="color:var(--dim)">—</span>';
+const bar=(p,c='var(--brand)')=>`<div style="height:6px;border-radius:4px;background:var(--s3);margin-top:5px"><div style="height:6px;border-radius:4px;width:${p}%;background:${c}"></div></div>`;
+const kpi=(l,v,s,c)=>`<div class="card"><div class="stat"><div class="l">${l}</div><div class="v" style="font-size:22px;${c?'color:'+c:''}">${v}</div><span class="vs" style="margin:0">${s}</span></div></div>`;
+
+/* ---------- Tasks ---------- */
+let tView=0;
+const TASKS=[
+ ['Call Ananya re: office catering quote','CALL','HOT','Ananya Sharma','#E1306C','Overdue · 11:00',0,'RM'],
+ ['Send plum-cake price list','FOLLOW_UP','HIGH','Kabir Khan','#62929E','Today · 3:00 pm',1,'AP'],
+ ['Confirm wedding dessert tasting slot','MEETING','HOT','Iyer family','#E8B931','Today · 5:30 pm',1,'VK'],
+ ['Share GST invoice for Acme Labs','EMAIL','MEDIUM','Acme Labs (Office)','#A5BF13','Tomorrow · 10:00',2,'VK'],
+ ['Check if Rohit wants cold-brew subscription','FOLLOW_UP','MEDIUM','Rohit Verma','#7A5AF8','Fri · 12:00',2,'NS'],
+ ['Collect feedback on delivery delay','CALL','LOW','Meera Iyer','#E8B931','Mon · 11:30',2,'RM'],
+];
+const ttype={CALL:'📞 Call',FOLLOW_UP:'↩ Follow-up',MEETING:'📅 Meeting',EMAIL:'✉ Email'};
+function renderTasks(){
+ const views=['Overdue','Today','Upcoming','All open'];
+ const list=TASKS.filter(t=>tView===3||t[6]===tView);
+ $('#r-tasks').innerHTML=PH('Tasks'+SHIPPED,'Follow-ups for your team, created by hand or suggested by AI from chats. Reminders pop up when they are due.',`<button class="btn pri" onclick="toast('New task dialog')">${ic('plus','width:15px;height:15px')}New task</button>`)+
+ `<div class="stats">${kpi('Overdue','1','needs action now','var(--red)')+kpi('Due today','2','IST day')+kpi('Done this week','18','↑ 6 vs last week')+kpi('From AI suggestions','41%','accepted in Inbox')}</div>
+ <div class="card"><div class="tbar"><div class="chips">${views.map((v,i)=>`<button class="chip ${i===tView?'on':''}" onclick="tView=${i};renderTasks()">${v}</button>`).join('')}</div><div class="chips" style="margin-left:auto"><button class="chip on">Mine</button><button class="chip">Team</button></div></div>
+ ${list.map(t=>`<div class="row" style="padding:12px 4px;${t[6]===0?'background:color-mix(in srgb,var(--red) 7%,transparent);border-radius:10px;padding-left:10px':''}"><button class="sw" style="width:18px;height:18px;border-radius:50%;flex:none" onclick="this.closest('.row').style.opacity=.4;toast('Task done')"></button><div class="t" style="margin-left:10px"><b>${t[0]}</b><span>${ttype[t[1]]} · <a style="color:var(--brand-tx);cursor:pointer" onclick="go('c360')">${t[3]}</a></span></div><div class="r" style="gap:10px">${intChip(t[2])}<span style="font-size:11.5px;color:${t[6]===0?'var(--red)':'var(--mut)'};min-width:110px;text-align:right">${t[5]}</span>${AV(t[7],'#3F7482','width:24px;height:24px;font-size:9px')}<button class="btn sm" onclick="go('inbox')">💬</button></div></div>`).join('')}</div>`;
+}
+
+/* ---------- Contact 360 ---------- */
+function renderC360(){
+ const tl=[['msg','var(--wa)','Replied to broadcast <b>Christmas pre-order</b>','"Can I get 3 plum cakes by the 22nd?"','2h ago'],
+  ['spark','#7A5AF8','AI updated CRM','Interest → <b>Hot</b> · city → Bandra · deal ₹24,000 drafted','2h ago'],
+  ['pipe','var(--amber)','Deal moved to <b>Proposal sent</b>','Office catering · Dec · ₹24,000','Yesterday'],
+  ['check','#1E9E5A','Task completed','Call to confirm headcount (Riya M.)','3 Dec'],
+  ['tag','var(--teal)','Note','Prefers delivery after 6 pm. Allergic to nuts, flag every order.','28 Nov'],
+  ['send','var(--brand)','Received broadcast','Weekend brunch combo · read','22 Nov']];
+ $('#r-c360').innerHTML=`<div style="margin-bottom:10px"><a style="color:var(--mut);font-size:12px;cursor:pointer" onclick="go('contacts')">← Contacts</a></div>`+
+ `<div class="grid-main" style="grid-template-columns:320px 1fr 300px"><div class="card" style="text-align:center">${AV('Ananya Sharma','#E1306C','width:64px;height:64px;font-size:20px;margin:6px auto 10px')}<h3 style="margin:0">Ananya Sharma ${SHIPPED}</h3><div style="color:var(--mut);font-size:12px;margin-top:4px">+91 98xxx x1207 · Bandra, Mumbai</div>
+  <div style="display:flex;gap:6px;justify-content:center;margin:12px 0">${intChip('HOT')}<span class="tag t-live"><span class="d"></span>Marketing opt-in</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0">${[['💬','Chat'],['📞','Call'],['✅','Task'],['₹','Deal']].map(a=>`<button class="btn sm" style="flex-direction:column;padding:8px 0" onclick="toast('${a[1]}')">${a[0]}<span style="font-size:10px">${a[1]}</span></button>`).join('')}</div>
+  <div style="text-align:left">${[['Lead source','Click-to-WhatsApp ad'],['Lifetime spend','₹9,860 · 14 orders'],['Open deals','1 · ₹24,000'],['Customer since','Mar 2026'],['Assigned to','Riya M.']].map(k=>`<div class="kv"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}
+  <div class="lbl" style="margin-top:12px">AI summary</div><div class="note" style="text-align:left">Regular weekend customer. Planning office catering for ~40 people in the week of 22 Dec; wants a quote with GST invoice. Price-sensitive on delivery fee.</div>
+  <div class="lbl" style="margin-top:12px">CRM fields</div>${[['City','Bandra'],['Budget','₹20–25k'],['Diet','Nut-free'],['Company','Acme Labs']].map(k=>`<div class="kv"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div></div>
+ <div class="card"><div class="ch"><div><h3>Timeline</h3><div class="sub">Chats, deals, tasks, notes and broadcasts in one place</div></div><div class="r chips"><button class="chip on">All</button><button class="chip">Messages</button><button class="chip">Deals</button><button class="chip">Notes</button></div></div>
+  <div style="display:flex;gap:8px;margin-bottom:14px"><input class="inp" placeholder="Add a note for the team…" style="margin:0"><button class="btn pri">Add</button></div>
+  ${tl.map(e=>`<div style="display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)">${icoBox(e[0],e[1])}<div style="flex:1"><div style="font-size:12.5px">${e[2]}</div><div style="color:var(--mut);font-size:12px;margin-top:3px">${e[3]}</div></div><span style="color:var(--dim);font-size:11px;white-space:nowrap">${e[4]}</span></div>`).join('')}</div>
+ <div><div class="card"><div class="ch"><div><h3>Open tasks</h3></div><div class="r"><button class="btn sm">${ic('plus','width:12px;height:12px')}</button></div></div>${TASKS.slice(0,2).map(t=>`<div class="row"><div class="t"><b>${t[0]}</b><span style="color:${t[6]===0?'var(--red)':'var(--mut)'}">${t[5]}</span></div></div>`).join('')}</div>
+  <div class="card"><div class="ch"><div><h3>Deals</h3></div></div><div class="deal"><b>Office catering · Dec</b><div class="v">₹24,000</div><div class="m">Proposal sent · closes 20 Dec</div>${bar(60,'var(--amber)')}</div></div>
+  <div class="card"><div class="ch"><div><h3>Broadcasts</h3></div></div>${[['Christmas pre-order','Replied','t-live'],['Weekend brunch combo','Read','t-sched'],['Diwali sweets','Delivered','t-done']].map(b=>`<div class="kv"><span>${b[0]}</span><span class="tag ${b[2]}"><span class="d"></span>${b[1]}</span></div>`).join('')}</div></div></div>`;
+}
+
+/* ---------- Segments ---------- */
+let segSel=0;
+const SEGS=[
+ ['Christmas hot leads',612,540,[['Tags','include any of','christmas, cakes'],['Interest','is','Hot / High'],['Last message','in the last','30 days']],'all'],
+ ['Read Diwali, no reply',1180,1102,[['Broadcast response','read but didn’t reply to','Diwali sweets: 15% off'],['Deal','has no open deal','']],'all'],
+ ['Corporate buyers',214,214,[['Tags','include any of','corporate, office'],['CRM field · budget','greater than','10000']],'all'],
+ ['Gone quiet (60+ days)',1240,1166,[['Last message','more than','60 days ago'],['Deal','won a deal in the last','365 days']],'all'],
+ ['Ad leads, no deal',386,371,[['Lead source','is','Click-to-WhatsApp ad / IG comment'],['Deal','has no open deal','']],'all']];
+function renderSegments(){
+ const s=SEGS[segSel];
+ const sample=people.filter(p=>p[2]==='wa').slice(0,5);
+ $('#r-segments').innerHTML=PH('Segments'+SHIPPED,'Saved audiences that update themselves. Use them for broadcasts and drip flows.',`<button class="btn pri" onclick="toast('New segment')">${ic('plus','width:15px;height:15px')}New segment</button>`)+
+ `<div class="grid-main" style="grid-template-columns:280px 1fr"><div>${SEGS.map((x,i)=>`<div class="card" style="padding:13px;margin-bottom:10px;cursor:pointer;${i===segSel?'border-color:var(--brand)':''}" onclick="segSel=${i};renderSegments()"><div style="display:flex;justify-content:space-between"><b style="font-size:13px">${x[0]}</b><b class="mono">${x[1].toLocaleString('en-IN')}</b></div><div style="color:var(--mut);font-size:11.5px;margin-top:5px">${x[3].map(c=>c[0]+' '+c[1]+' '+c[2]).join(' · ')}</div><div style="color:var(--dim);font-size:11px;margin-top:6px">${x[2].toLocaleString('en-IN')} reachable on WhatsApp</div></div>`).join('')}</div>
+ <div style="min-width:0"><div class="card"><div class="grid-2e" style="margin-bottom:6px"><div><div class="lbl">Name</div><input class="inp" value="${s[0]}"></div><div><div class="lbl">Description</div><input class="inp" placeholder="Optional"></div></div>
+  <div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:12.5px">Contacts matching <span class="seg"><button class="on">all</button><button>any</button></span> of these conditions</div>
+  ${s[3].map((c,i)=>`<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--s2)">${i?'<span style="font-size:10px;font-weight:700;color:var(--mut);width:30px;text-align:center">AND</span>':''}<span class="chip on" style="border-radius:8px">${c[0]}</span><span class="chip" style="border-radius:8px">${c[1]}</span>${c[2]?`<span class="field" style="min-width:0;flex:1;color:var(--tx);padding:5px 10px">${c[2]}</span>`:'<span style="flex:1"></span>'}<button class="ib" style="width:26px;height:26px">${ic('x','width:13px;height:13px')}</button></div>`).join('')}
+  <button class="btn sm" style="color:var(--brand-tx)">${ic('plus','width:13px;height:13px')}Add condition</button>
+  <div style="display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><button class="btn pri" onclick="toast('Segment saved')">Save changes</button><button class="btn">Delete</button><button class="btn" style="margin-left:auto" onclick="go('broadcasts')">Broadcast to this segment →</button></div></div>
+ <div class="grid-main" style="grid-template-columns:1fr 320px"><div class="card"><div style="display:flex;gap:30px;margin-bottom:10px"><div><div style="font-size:26px;font-weight:700" class="mono">${s[1].toLocaleString('en-IN')}</div><div style="color:var(--mut);font-size:11.5px">contacts match</div></div><div><div style="font-size:26px;font-weight:700;color:var(--wa)" class="mono">${s[2].toLocaleString('en-IN')}</div><div style="color:var(--mut);font-size:11.5px">reachable on WhatsApp</div></div><span style="margin-left:auto;color:var(--dim);font-size:11px">Live preview</span></div>
+  <table><thead><tr><th>Contact</th><th>Interest</th><th>Tags</th><th>Last message</th></tr></thead><tbody>${sample.map((p,i)=>`<tr><td><span style="display:flex;align-items:center;gap:9px">${AV(p[0],p[1],'width:26px;height:26px;font-size:9px')}<b style="font-weight:600;cursor:pointer" onclick="go('c360')">${p[0]}</b></span></td><td>${intChip(['HOT','HIGH','HOT','MEDIUM','HIGH'][i])}</td><td><div class="tags">${p[3].split(', ').map(t=>`<span>${t}</span>`).join('')}</div></td><td style="color:var(--mut)">${p[5]}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3 style="margin:0 0 4px">Drip: enroll in a flow</h3><div style="color:var(--mut);font-size:11.5px;line-height:1.5">Starts a published flow for every opted-in contact. Contacts already in a flow or with the bot paused are skipped.</div>
+  <div class="lbl">Flow</div><button class="opt on"><span class="rad"></span><div><b>Win-back (template → 2 days → follow-up)</b><span>Starts with an approved template ✓</span></div></button>
+  <button class="btn pri" style="width:100%;justify-content:center;margin-top:12px" onclick="toast('Enrolled ${s[2].toLocaleString('en-IN')} contacts')">Enroll ${s[2].toLocaleString('en-IN')} contacts</button>
+  <div class="lbl" style="margin-top:16px">History</div><div class="kv"><span>Win-back drip · 9 Dec</span><span class="tag t-live"><span class="d"></span>Done</span></div><div style="color:var(--mut);font-size:11px">498 started · 42 skipped</div></div></div></div></div>`;
+}
+
+/* ---------- Broadcast funnel report ---------- */
+function renderReport(){
+ const S=[['Audience',2840,'var(--dim)'],['Sent',2812,'#3F7482'],['Delivered',2731,'var(--teal)'],['Read',2214,'#53BDEB'],['Replied',486,'var(--brand)'],['Converted',61,'#25D366']];
+ const rep=[['Ananya Sharma','#E1306C','Can I get 3 plum cakes by the 22nd?','2m'],['Kabir Khan','#62929E','Is the hot-chocolate kit eggless?','6m'],['Acme Labs (Office)','#A5BF13','Need 40 boxes for our office party, GST invoice pls','14m'],['Dev Patel','#7A5AF8','Price for the 1 kg plum cake?','21m'],['Meera Iyer','#E8B931','Will it reach Khar by 7 pm?','33m'],['Priya Nair','#F05252','Yes! Booking 2 kits 🎄','41m']];
+ const B=[38,26,19,14,9,7,6,4,5,3,2,2,1,1,1,0,1,0,0,0,0,0,0,0];
+ $('#r-report').innerHTML=`<div style="margin-bottom:10px"><a style="color:var(--mut);font-size:12px;cursor:pointer" onclick="go('broadcasts')">← Broadcasts</a></div>`+
+ PH('Christmas pre-order: plum cake & cocoa kit'+SHIPPED,`<span class="mono">christmas_preorder</span> · Segment <b style="color:var(--brand-tx)">Christmas hot leads</b> · sent 8 Dec, 10:00 am`,`<span class="tag t-sched"><span class="d"></span>Live · tracking replies and wins until 15 Dec</span>`)+
+ `<div class="stats" style="grid-template-columns:repeat(5,1fr)">${kpi('Delivery rate','97.1%','2,731 of 2,812 sent')+kpi('Read rate','81.1%','of delivered')+kpi('Reply rate','17.8%','median reply 22 min')+kpi('Converted','61','2.2% of delivered')+kpi('Won revenue','₹1,42,600','64 deals won in 7 days','#1E9E5A')}</div>
+ <div class="grid-main" style="grid-template-columns:1fr 340px"><div class="card"><div class="ch"><div><h3>Funnel</h3><div class="sub">Replied = within 72h · Converted = deal won within 7 days (last touch) · 28 failed</div></div></div>
+  ${S.map((s,i)=>`<div style="display:grid;grid-template-columns:86px 1fr 130px;gap:12px;align-items:center;margin-bottom:9px"><span style="font-size:12.5px">${s[0]}</span><div style="height:30px;background:var(--s3);border-radius:7px"><div style="height:30px;border-radius:7px;width:${Math.max(3,s[1]/S[0][1]*100)}%;background:${s[2]};display:flex;align-items:center;padding-left:9px;font-weight:700;font-size:11.5px;color:#111">${s[1]/S[0][1]>.1?s[1].toLocaleString('en-IN'):''}</div></div><span style="text-align:right;font-size:11.5px;color:var(--mut)">${s[1]/S[0][1]<=.1?`<b style="color:var(--tx);margin-right:6px">${s[1]}</b>`:''}${i?(s[1]/S[i-1][1]*100).toFixed(1)+'% of '+S[i-1][0].toLowerCase():''}</span></div>`).join('')}
+  <div class="lbl" style="margin-top:18px">When people replied</div><div style="display:flex;align-items:flex-end;gap:3px;height:80px">${B.map(v=>`<div style="flex:1;border-radius:3px 3px 0 0;background:var(--brand);height:${Math.max(2,v/38*100)}%;opacity:${v?1:.25}"></div>`).join('')}</div><div style="display:flex;justify-content:space-between;color:var(--dim);font-size:10px;margin-top:4px"><span>send</span><span>24h</span><span>48h</span><span>72h</span></div></div>
+ <div class="card" style="padding:0"><div class="ch" style="padding:14px 16px 0"><div><h3>Live replies</h3></div><div class="r"><span class="tag t-live"><span class="d"></span>486</span></div></div>${rep.map((r,i)=>`<div style="padding:11px 16px;border-top:1px solid var(--line);cursor:pointer;${i===0?'background:color-mix(in srgb,var(--brand) 9%,transparent)':''}" onclick="go('inbox')"><div style="display:flex;justify-content:space-between"><b style="font-size:12.5px">${r[0]}</b><span style="color:var(--dim);font-size:11px">${r[3]}</span></div><div style="color:var(--mut);font-size:12px;margin-top:3px">${r[2]}</div></div>`).join('')}</div></div>
+ <div class="card"><div class="tbar"><div class="chips">${['All','Replied','Read, no reply','Delivered','Not delivered','Failed','Converted'].map((c,i)=>`<button class="chip ${i===2?'on':''}" onclick="this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${c}</button>`).join('')}</div><span style="margin-left:auto;color:var(--mut);font-size:11.5px">1,728 contacts</span><button class="btn sm" onclick="toast('Saved as segment: Christmas, read no reply');go('segments')">Save as segment for retargeting</button></div>
+  <table><thead><tr><th>Contact</th><th>Status</th><th>Sent</th><th>Reply</th><th>Won</th><th></th></tr></thead><tbody>${people.filter(p=>p[2]==='wa').slice(0,5).map((p,i)=>`<tr><td><span style="display:flex;align-items:center;gap:9px">${AV(p[0],p[1],'width:26px;height:26px;font-size:9px')}<b style="font-weight:600">${p[0]}</b></span></td><td><span class="tag t-sched"><span class="d"></span>READ</span></td><td style="color:var(--mut)">8 Dec, 10:0${i}</td><td style="color:var(--dim)">—</td><td style="color:var(--dim)">—</td><td><a style="color:var(--brand-tx);font-size:12px;cursor:pointer" onclick="go('inbox')">Open chat</a></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- Template builder (proposed) ---------- */
+let tb2={cat:'MARKETING',hdr:'IMAGE',body:'Hi {{1}} 🎄 Our Christmas plum cake & hot-cocoa kit are back! Pre-order by {{2}} and get free delivery in Bandra & Khar.',s1:'Ananya',s2:'20 Dec',footer:'Urban Roots Café · Reply STOP to opt out',btns:[['URL','Pre-order now'],['QUICK_REPLY','Show menu'],['QUICK_REPLY','Stop promotions']]};
+function renderTplNew(){
+ const rate={MARKETING:'₹0.8631',UTILITY:'₹0.115',AUTHENTICATION:'₹0.115'}[tb2.cat];
+ const prev=tb2.body.replace('{{1}}',`<b>${esc(tb2.s1)}</b>`).replace('{{2}}',`<b>${esc(tb2.s2)}</b>`);
+ const checks=[['Name is lowercase with underscores',1],['Body doesn’t start or end with a variable',1],['Every variable has a sample',!!(tb2.s1&&tb2.s2)],['Header media sample uploaded',1],['Buttons within limits (10 quick reply, 2 URL, 1 phone)',1],['Opt-out button for marketing',tb2.btns.some(b=>/stop/i.test(b[1]))]];
+ $('#r-tplnew').innerHTML=`<div style="margin-bottom:10px"><a style="color:var(--mut);font-size:12px;cursor:pointer" onclick="go('templates')">← Templates</a></div>`+
+ PH('New template'+PROPOSED,'Build, preview and submit to Meta. Status updates arrive automatically (usually within 24 hours).',`<button class="btn">Save draft</button><button class="btn pri" onclick="toast('Submitted to Meta · status: In review')">Submit for review</button>`)+
+ `<div class="grid-main" style="grid-template-columns:1fr 300px 300px"><div class="card">
+  <div class="grid-2e" style="margin:0"><div><div class="lbl">Template name</div><input class="inp mono" value="christmas_preorder_2026"></div><div><div class="lbl">Language</div><input class="inp" value="English (en)"></div></div>
+  <div class="lbl">Category</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[['MARKETING','Offers, launches, re-engagement'],['UTILITY','Orders, bookings, account updates'],['AUTHENTICATION','One-time passcodes']].map(c=>`<button class="opt ${tb2.cat===c[0]?'on':''}" onclick="tb2.cat='${c[0]}';renderTplNew()"><span class="rad"></span><div><b>${c[0][0]+c[0].slice(1).toLowerCase()}</b><span>${c[1]}</span></div></button>`).join('')}</div>
+  <div class="lbl">Header</div><div class="chips">${['NONE','TEXT','IMAGE','VIDEO','DOCUMENT'].map(h=>`<button class="chip ${tb2.hdr===h?'on':''}" onclick="tb2.hdr='${h}';renderTplNew()">${h[0]+h.slice(1).toLowerCase()}</button>`).join('')}</div>
+  ${['IMAGE','VIDEO','DOCUMENT'].includes(tb2.hdr)?`<div style="border:1.5px dashed var(--line2);border-radius:10px;padding:14px;margin-top:8px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)">${ic('clip')}<span><b style="color:var(--tx)">plum-cake-hero.jpg</b> · 412 KB · sample uploaded to Meta ✓</span><button class="btn sm" style="margin-left:auto">Replace</button></div>`:''}
+  <div class="lbl">Body <span style="float:right;color:var(--dim);font-weight:500">${tb2.body.length} / 1024</span></div><textarea class="inp" style="height:96px;resize:vertical;font-family:inherit" oninput="tb2.body=this.value;renderTplPrev()">${esc(tb2.body)}</textarea>
+  <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" onclick="toast('Variable {{3}} inserted')">+ Variable</button><button class="btn sm">B</button><button class="btn sm"><i>I</i></button><button class="btn sm">😊</button></div>
+  <div class="grid-2e" style="margin:10px 0 0"><div><div class="lbl">Sample for {{1}}</div><input class="inp" value="${esc(tb2.s1)}" oninput="tb2.s1=this.value;renderTplPrev()"></div><div><div class="lbl">Sample for {{2}}</div><input class="inp" value="${esc(tb2.s2)}" oninput="tb2.s2=this.value;renderTplPrev()"></div></div>
+  <div class="lbl">Footer (optional)</div><input class="inp" value="${esc(tb2.footer)}">
+  <div class="lbl">Buttons</div>${tb2.btns.map((b,i)=>`<div style="display:flex;gap:8px;margin-bottom:6px"><span class="chip on" style="border-radius:8px;min-width:96px;text-align:center">${b[0]==='URL'?'↗ Website':'↩ Quick reply'}</span><input class="inp" style="margin:0" value="${b[1]}">${b[0]==='URL'?'<input class="inp mono" style="margin:0" value="https://urbanroots.cafe/xmas?c={{1}}">':''}<button class="ib" style="width:34px;height:34px">${ic('x','width:13px;height:13px')}</button></div>`).join('')}
+  <div class="chips" style="margin-top:6px"><button class="chip">+ Quick reply</button><button class="chip">+ Website</button><button class="chip">+ Phone</button><button class="chip">+ Copy code</button></div></div>
+ <div><div class="phone"><div class="scr wa-scr"><div class="ph-h"><div class="ava" style="background:#A5BF13;color:#161617">UR</div>Urban Roots Café ✓</div><div class="ph-b" id="tplPrev"></div></div></div></div>
+ <div><div class="card"><h3 style="margin:0 0 8px">Pre-submit checks</h3>${checks.map(c=>`<div class="step" style="margin-bottom:8px;color:${c[1]?'var(--mut)':'var(--amber)'}">${c[1]?ic('check'):ic('alert','stroke:var(--amber)')}${c[0]}</div>`).join('')}</div>
+  <div class="card"><h3 style="margin:0 0 8px">Cost</h3><div class="kv"><span>Per delivered message</span><b class="mono">${rate}</b></div><div class="kv"><span>To 1,000 contacts</span><b class="mono">₹${(parseFloat(rate.slice(1))*1000).toLocaleString('en-IN',{maximumFractionDigits:0})}</b></div><div style="color:var(--dim);font-size:11px;margin-top:6px">Meta may re-categorise a template on review; the cost follows the final category.</div></div>
+  <div class="card"><h3 style="margin:0 0 8px">Account limits</h3><div class="kv"><span>Templates used</span><b>14 / 250</b></div>${bar(6)}<div style="color:var(--dim);font-size:11px;margin-top:6px">6,000 once the business portfolio is verified. Max 100 new templates per hour.</div></div></div></div>`;
+ renderTplPrev();
+}
+function renderTplPrev(){const p=$('#tplPrev');if(!p)return;const body=esc(tb2.body).replace('{{1}}',`<b>${esc(tb2.s1)}</b>`).replace('{{2}}',`<b>${esc(tb2.s2)}</b>`);
+ p.innerHTML=`<div class="wa-b">${tb2.hdr==='IMAGE'?'<div class="hdr" style="background:linear-gradient(135deg,#8B4513,#E8B931)"></div>':tb2.hdr==='TEXT'?'<b>Christmas is here 🎄</b><br>':tb2.hdr==='VIDEO'?'<div class="hdr" style="display:flex;align-items:center;justify-content:center;font-size:24px">▶</div>':tb2.hdr==='DOCUMENT'?'<div style="background:#111b21;border-radius:6px;padding:8px;margin-bottom:6px">📄 menu.pdf</div>':''}${body}<div style="color:#8696A0;font-size:10px;margin-top:5px">${esc(tb2.footer)}</div><small>10:00</small></div>${tb2.btns.map(b=>`<div class="wa-btn">${b[0]==='URL'?'↗ ':'↩ '}${b[1]}</div>`).join('')}`}
+
+/* ---------- Integrations (proposed) ---------- */
+function renderIntegrations(){
+ const I=[['Shopify','#95BF47','S','Abandoned cart, order placed and order shipped triggers. Orders log as Won deals.','Connected · urbanroots.myshopify.com','Growth+',1],
+  ['Google Sheets','#0F9D58','G','Append a row on new lead, form submission, deal won or broadcast reply.','2 sheets syncing','Growth+',1],
+  ['Outbound webhooks','#7A5AF8','{}','Signed (HMAC-SHA256) events to your server, with retries for 24h and a delivery log.','3 endpoints','Pro',1],
+  ['Zapier','#FF4F00','Z','Uses ConvoHub webhooks + API key. 7,000+ apps.','Coming later','Pro',0],
+  ['Make','#6D00CC','M','Scenarios triggered by ConvoHub events.','Coming later','Pro',0],
+  ['Razorpay','#0C2451','R','Wallet top-ups and plan billing (already live).','Connected','All plans',1]];
+ const ev=[['message.received',1],['contact.created',1],['contact.updated',0],['deal.stage_changed',1],['deal.won',1],['task.due',0],['broadcast.reply',1],['form.submitted',1]];
+ $('#r-integrations').innerHTML=PH('Integrations'+PROPOSED,'Connect your store, sheets and backend. Events flow out in real time; store events can trigger flows.',`<button class="btn" onclick="toast('API docs would open')">API docs</button>`)+
+ `<div class="grid3">${I.map(x=>`<div class="card chcard" style="${x[6]?'':'border-style:dashed;opacity:.75'}"><div class="top2"><div class="big" style="background:${x[1]};font-size:13px">${x[2]}</div><div><b style="font-size:14px">${x[0]}</b><div style="color:var(--mut);font-size:11px">${x[5]}</div></div><span class="tag ${x[4].startsWith('Coming')?'t-done':'t-live'}" style="margin-left:auto"><span class="d"></span>${x[4].startsWith('Coming')?'Later':'On'}</span></div><p style="color:var(--mut);font-size:12px;line-height:1.5;margin:10px 0">${x[3]}</p><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11.5px">${x[4]}</span><button class="btn sm">${x[6]?'Manage':'Notify me'}</button></div></div>`).join('')}</div>
+ <div class="grid-2e"><div class="card"><div class="ch"><div><h3>Shopify triggers</h3><div class="sub">Start a flow or send a template when something happens in the store</div></div></div>
+  ${[['🛒 Abandoned cart','No order 60 min after checkout · marketing template with recovery link · opted-in only','abandoned_cart_reminder','₹0.8631',1,'18.4% recovered · ₹62,300 (30d)'],['🧾 Order placed','Confirmation with order summary','order_confirmation','₹0.115',1,'1,204 sent (30d)'],['🚚 Order fulfilled','Shipping update with tracking link','order_shipped','₹0.115',0,'Off']].map(t=>`<div class="row" style="align-items:flex-start;padding:12px 0"><div class="t"><b>${t[0]}</b><span>${t[1]}</span><span class="mono" style="display:block;color:var(--dim);font-size:11px;margin-top:3px">${t[2]} · ${t[3]}/msg</span></div><div class="r" style="flex-direction:column;align-items:flex-end;gap:6px">${sw(t[4])}<span style="font-size:11px;color:var(--mut)">${t[5]}</span></div></div>`).join('')}</div>
+ <div class="card"><div class="ch"><div><h3>Webhook endpoint</h3><div class="sub">https://erp.urbanroots.cafe/hooks/convohub</div></div><div class="r"><button class="btn sm" onclick="toast('Test event delivered · 200 OK · 142 ms')">Send test</button></div></div>
+  <div class="lbl">Events</div><div class="chips" style="flex-wrap:wrap">${ev.map(e=>`<button class="chip ${e[1]?'on':''}" onclick="this.classList.toggle('on')"><span class="mono" style="font-size:11px">${e[0]}</span></button>`).join('')}</div>
+  <div class="lbl">Signing secret</div><div style="display:flex;gap:8px"><input class="inp mono" style="margin:0" value="whsec_••••••••••••3fa1"><button class="btn sm">Rotate</button></div>
+  <div class="lbl" style="margin-top:14px">Recent deliveries</div>${[['deal.won','200','118 ms','2m'],['broadcast.reply','200','96 ms','4m'],['message.received','503','retry 2/8 in 4m','9m'],['form.submitted','200','141 ms','22m']].map(d=>`<div class="kv"><span class="mono" style="font-size:11.5px">${d[0]}</span><span style="font-size:11.5px"><b style="color:${d[1]==='200'?'#1E9E5A':'var(--red)'}">${d[1]}</b> · ${d[2]} · ${d[3]}</span></div>`).join('')}</div></div>`;
+}
+
+/* ---------- Plan & billing ---------- */
+function renderBilling(){
+ const P=[['Starter','₹999','1 number · 3 seats · 250 AI replies','Inbox, broadcasts, segments, tasks',0],['Growth','₹2,499','2 numbers · 8 seats · 1,500 AI replies','+ Flows, pipeline, Instagram, AI CRM, Shopify, Sheets',1],['Pro','₹5,999','5 numbers · 20 seats · 5,000 AI replies','+ API & webhooks, analytics',0]];
+ $('#r-billing').innerHTML=PH('Plan & billing'+SHIPPED,'Your subscription, AI allowance and GST invoices. Meta message charges are billed from the wallet at cost.',`<button class="btn" onclick="go('wallet')">Wallet</button>`)+
+ `<div class="stats">${kpi('Current plan','Growth','₹2,499/mo · renews 1 Jan')+kpi('AI replies','1,082 / 1,500','resets 1 Jan · then ₹0.75 each')+kpi('Seats','6 / 8','2 free')+kpi('Numbers','1 / 2','WhatsApp + Instagram')}</div>
+ <div class="grid3">${P.map(p=>`<div class="card" style="${p[4]?'border-color:var(--brand)':''}"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">${p[0]}</b>${p[4]?'<span class="tag t-live"><span class="d"></span>Current</span>':''}</div><div style="font-size:26px;font-weight:700;margin:8px 0" class="mono">${p[1]}<span style="font-size:12px;color:var(--mut);font-weight:500">/mo + GST</span></div><div style="color:var(--mut);font-size:12px">${p[2]}</div><div style="font-size:12px;margin:10px 0 14px">${p[3]}</div><button class="btn ${p[4]?'':'pri'}" style="width:100%;justify-content:center">${p[4]?'Manage':p[0]==='Starter'?'Downgrade':'Upgrade'}</button></div>`).join('')}</div>
+ <div class="card"><div class="ch"><div><h3>Invoices</h3><div class="sub">GST invoices (SAC 998315), gapless series per financial year</div></div></div><table><thead><tr><th>Invoice</th><th>Date</th><th>Description</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody>${[['CH/2026-27/0042','1 Dec 2026','Growth · Dec','₹2,948.82'],['CH/2026-27/0031','1 Nov 2026','Growth · Nov','₹2,948.82'],['CH/2026-27/0019','18 Oct 2026','Upgrade Starter → Growth (prorated)','₹1,061.58']].map(i=>`<tr><td class="mono">${i[0]}</td><td style="color:var(--mut)">${i[1]}</td><td>${i[2]}</td><td class="num" style="text-align:right">${i[3]}</td><td style="text-align:right"><button class="btn sm">PDF</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- wire up ---------- */
+Object.assign(R2,{tasks:renderTasks,c360:renderC360,segments:renderSegments,report:renderReport,tplnew:renderTplNew,integrations:renderIntegrations,billing:renderBilling});
+Object.assign(TT,{tasks:'Tasks',c360:'Contact 360',segments:'Segments',report:'Broadcast report',tplnew:'New template',integrations:'Integrations',billing:'Plan & billing'});
+const _rb=R2.broadcasts;R2.broadcasts=function(){_rb();if(!isWA())return;$$('#r-broadcasts tbody tr').forEach(tr=>{tr.style.cursor='pointer';tr.title='Open funnel report';tr.onclick=()=>go('report')});
+ const h=$('#r-broadcasts .ph .r');if(h&&!$('#rbtn'))h.insertAdjacentHTML('afterbegin',`<button class="btn" id="rbtn" onclick="go('report')">Latest report</button>`)};
+const _rc=R2.contacts;R2.contacts=function(){_rc();$$('#r-contacts tbody tr').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>go('c360')})};
+const _rt=R2.templates;R2.templates=function(){_rt();if(!isWA())return;$$('#r-templates .ph .btn.pri').forEach(b=>b.onclick=()=>go('tplnew'));
+ const T=$('#r-templates .tbar');if(T&&!$('#tplNote'))T.insertAdjacentHTML('afterend',`<div class="banner" id="tplNote" style="margin-bottom:12px">${ic('spark')}<div><b>Proposed (Sprint C):</b> build templates here instead of Meta Business Manager. Approval status, rejection reason and quality update live from Meta webhooks.</div></div>`)};
+const _go=go;go=function(p){_go(p);const map={c360:'contacts',report:'broadcasts',tplnew:'templates'};if(map[p])$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===map[p]))};
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+cmds.splice(0,cmds.length,...Object.keys(TT).map(k=>['Navigate','Go to '+TT[k],'home',()=>go(k),'']),['Actions','Switch to WhatsApp','msg',()=>setCh('wa'),'W'],['Actions','Switch to Instagram','msg',()=>setCh('ig'),'I'],['Actions','Ask ConvoHub AI','spark',()=>openAgent(),'A'],['Actions','Toggle light / dark theme','sun',()=>tb.click(),'T']);
+{const U2=new URLSearchParams(location.search);const p=U2.get('p')||location.hash.slice(1);if(p&&R2[p]&&['tasks','c360','segments','report','tplnew','integrations','billing'].includes(p))go(p);}
+
+</script>
+</body>
+</html>
